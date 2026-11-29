@@ -5,7 +5,6 @@
 (function(F){
   "use strict";
 
-  var PDFLib = window.PDFLib;
   var MAX_BYTES = 200 * 1024 * 1024;
   var W_NS = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
   var R_NS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';

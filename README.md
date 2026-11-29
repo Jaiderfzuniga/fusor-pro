@@ -54,6 +54,7 @@ fusor-pro/
 │   │   ├── theme.js        → modo claro u oscuro (se carga en <head>)
 │   │   ├── utils.js        → utilidades (rangos de páginas, nombres, tamaños)
 │   │   ├── engine.js       → leer, validar, unir y construir PDF; miniaturas
+│   │   ├── libs.js         → carga pdf-lib, fflate y pdf.js en segundo plano (la página responde sin esperarlas)
 │   │   ├── pdfjs-loader.js → prepara pdf.js (con doble clic, sin worker)
 │   │   ├── motion.js       → animaciones
 │   │   ├── ui.js           → zona para soltar, avisos, animación de unión
@@ -104,7 +105,10 @@ Antes de publicar un cambio, `npm test` abre la página en un navegador y prueba
 ## Cómo publicarlo gratis
 
 - **GitHub Pages:** sube la carpeta a un repositorio → *Settings → Pages* → rama `main`, carpeta raíz.
-- **Netlify:** arrastra la carpeta completa a [app.netlify.com/drop](https://app.netlify.com/drop).
+- **Netlify:** arrastra la carpeta a [app.netlify.com/drop](https://app.netlify.com/drop) (sin `node_modules`, que solo sirve para las pruebas).
+- **Vercel:** importa el repositorio; `.vercelignore` deja fuera las pruebas.
+
+En Netlify, Cloudflare Pages y Vercel se aplican además las cabeceras de seguridad de `_headers` / `vercel.json`: la misma política de contenido (CSP) de `index.html` más `frame-ancestors 'none'` (nadie puede meter FUSOR dentro de otra página), `nosniff`, sin referer, cámara solo para el propio sitio y caché de 30 días para librerías y tipografías. GitHub Pages no permite cabeceras propias; ahí rige solo la CSP de `index.html`.
 
 ## Notas técnicas
 

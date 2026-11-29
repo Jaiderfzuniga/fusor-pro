@@ -548,11 +548,11 @@
         li.className = 'sig';
         li.dataset.id = s.id;
         li.innerHTML =
-          '<button class="sig__pick" type="button" data-sig="' + s.id + '" aria-label="Agregar esta firma a la página seleccionada (también puedes arrastrarla)">' +
+          '<button class="sig__pick" type="button" data-sig="' + U.escapeHtml(s.id) + '" aria-label="Agregar esta firma a la página seleccionada (también puedes arrastrarla)">' +
             '<img alt="" draggable="false">' +
           '</button>' +
           (s.saved ? '' : '<span class="sig__tag" title="No se guardó en el navegador">Solo ahora</span>') +
-          '<button class="icon-btn icon-btn--danger sig__del" type="button" data-sig-del="' + s.id + '" aria-label="Borrar esta firma">' + U.icon('x') + '</button>';
+          '<button class="icon-btn icon-btn--danger sig__del" type="button" data-sig-del="' + U.escapeHtml(s.id) + '" aria-label="Borrar esta firma">' + U.icon('x') + '</button>';
         li.querySelector('img').src = s.src;
         libEl.appendChild(li);
       });
@@ -633,6 +633,7 @@
     // Se guarda en «Tus firmas» y, si hay documento, se coloca en (cx, cy) de la
     // página indicada o, sin posición, en la página elegida.
     async function importSignature(file, page, cx, cy){
+      await F.libs.ready();
       try{
         var sig = SIG.library.add(await SIG.fromFile(file), true);
         if(!doc){ UI.toast('Firma guardada. Sube un documento para colocarla.'); return; }

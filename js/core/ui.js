@@ -5,8 +5,10 @@
   var U = F.util;
 
   // Conecta una zona de soltar con su <input type=file>.
-  function dropzone(el, onFiles){
+  function dropzone(el, handler){
     var input = el.querySelector('input[type=file]');
+    // los archivos esperan a las librerías de PDF si aún no terminan de llegar
+    var onFiles = function(files){ return F.libs.ready().then(function(){ return handler(files); }); };
     var depth = 0;
 
     el.addEventListener('click', function(){ input.click(); });

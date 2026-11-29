@@ -2,11 +2,12 @@
 (function(F){
   "use strict";
 
-  if(!window.PDFLib){
+  // pdf-lib llega en segundo plano (libs.js); si no llegó, se avisa
+  F.libs.ready().then(function(){
+    if(window.PDFLib) return;
     document.body.insertAdjacentHTML('afterbegin',
       '<p class="fatal">No se pudo cargar pdf-lib (js/vendor/pdf-lib.min.js). Revisa que la carpeta esté completa.</p>');
-    return;
-  }
+  });
 
   var tabs = Array.from(document.querySelectorAll('.tab'));
   var byHash = {};

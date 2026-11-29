@@ -444,3 +444,15 @@ test('sacar la firma de una foto de la cédula: borra el fondo de colores y deja
   expect(info.esquinas.every(a => a < 40)).toBe(true);
   expect(errores).toEqual([]);
 });
+
+test('nada sale del equipo: todas las peticiones son al propio sitio', async ({ page, baseURL }) => {
+  const fuera = [];
+  page.on('request', r => { const u = r.url(); if(!u.startsWith(baseURL) && !/^(blob|data):/.test(u)) fuera.push(u); });
+  const errores = await abrir(page, 'firmar');
+  for(const h of ['unir', 'dividir', 'organizar', 'comprimir', 'imagenes', 'ampliar', 'foto', 'firmar']) await page.click('.tab[data-hash="' + h + '"]');
+  await subir(page, 'privado.pdf', 'application/pdf', await pdf({ paginas: 2 }));
+  await crearFirmaEscrita(page, 'Ana Ruiz');
+  await descargar(page, '[data-sign-go]');
+  expect(fuera).toEqual([]);
+  expect(errores).toEqual([]);
+});
