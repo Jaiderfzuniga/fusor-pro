@@ -248,9 +248,7 @@
       hideResult();
       place(it);
       var el = nodeOf(it.id);
-      if(el && el.animate && !U.reducedMotion()){
-        el.animate([{ opacity: 0, transform: 'scale(1.25) rotate(-3deg)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.16,1,.3,1)' });
-      }
+      if(el){ if(kind === 'stamp') F.motion.stamp(el); else F.motion.write(el); }
       select(it.id, true);
       markCurrent(); update();
       return it;
@@ -954,6 +952,7 @@
         else out = await X.images(bytes, fmt, base, progress);
         if(lastUrl) URL.revokeObjectURL(lastUrl);
         lastUrl = U.saveBlob(out.blob, out.name);
+        UI.fly(sheetOf(currentPage));
         again.href = lastUrl; again.download = out.name;
         resultMeta.textContent = out.name + ' · ' + U.plural(doc.pageCount, 'página', 'páginas') + ' · ' +
           (items.length ? U.plural(items.length, 'elemento colocado', 'elementos colocados') : 'sin firmas') + ' · ' + U.fmtBytes(out.blob.size);
