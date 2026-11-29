@@ -42,6 +42,9 @@ Archivo (variable, con eje de ancho). Titulares en `font-stretch: 72%`, peso 850
 Curva base `cubic-bezier(.16,1,.3,1)`. Cada animación explica un cambio de estado o es parte de la firma riso.
 
 - **Firma (unir):** las hojas salen de la lista, llegan desregistradas al centro, tiemblan hasta quedar en registro y el pliego viaja al botón.
+- **Pliego en 3D (zonas para soltar):** cada pieza del dibujo va en su propia capa a distinta altura (`F.motion.pliego`); el conjunto se inclina con el puntero (solo con ratón) y al pasar encima o arrastrar archivos las capas se separan y suben.
+- **Unir en 3D:** las hojas llegan en abanico a distintas alturas, se juntan temblando hasta quedar en registro y el pliego se inclina y vuela al botón.
+- **Firmar:** firmas, textos y fechas aparecen de izquierda a derecha como si se escribieran (`F.motion.write`); los sellos caen desde arriba con su sombra (`F.motion.stamp`); al descargar, la hoja vuela hacia las descargas (`F.ui.fly`).
 - **Pestañas:** la tinta se desliza a la pestaña activa; el panel entra con un escalonado corto (máx. 200 ms).
 - **Listas y páginas:** reordenar usa FLIP; los elementos nuevos se imprimen con una barrida (`clip-path`); al quitar, salen hacia la derecha en 180 ms.
 - **Estado:** los contadores cuentan hasta su valor, la selección hace pop, el sello QUITADA golpea, el botón ocupado muestra franjas en movimiento, las miniaturas aparecen como tinta que se asienta.

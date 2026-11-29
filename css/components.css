@@ -82,6 +82,33 @@
 .drop__art .r{transform-box:fill-box;transform-origin:center;}
 .drop:hover .drop__art .r,.drop.is-over .drop__art .r{transform:rotate(90deg);}
 .drop.is-compact .drop__art{display:none;}
+
+/* pliego en 3D: cada pieza del dibujo en su capa (motion.js), siempre en
+   perspectiva, flotando, inclinado con el puntero y abierto al pasar encima */
+.drop{perspective:640px;}
+.pliego{
+  position:relative;width:200px;height:140px;
+  transform-style:preserve-3d;
+  transform:rotateX(var(--rx, 30deg)) rotateY(var(--ry, -16deg)) rotateZ(-6deg);
+  transition:transform .35s var(--ease-out);
+  animation:flota 6s ease-in-out infinite;
+}
+@keyframes flota{50%{translate:0 -9px;rotate:y 7deg;}}
+.pliego__layer{
+  position:absolute;inset:0;width:100%;height:100%;overflow:visible;
+  mix-blend-mode:multiply;
+  transform:translateZ(calc(var(--z) * 22px)) translateX(calc(var(--z) * 6px)) rotate(calc(var(--z) * -3deg));
+  filter:drop-shadow(0 10px 9px rgba(28,31,43,.2));
+  transition:transform .55s var(--ease-out), filter .55s var(--ease-out);
+}
+/* al pasar encima o arrastrar archivos, las capas se abren y el pliego sube */
+.drop:hover .pliego__layer,.drop.is-over .pliego__layer{
+  transform:translateZ(calc(var(--z) * 52px + 34px)) translate(calc(var(--z) * 28px), calc(var(--z) * -8px)) rotate(calc(var(--z) * -10deg));
+  filter:drop-shadow(0 22px 16px rgba(28,31,43,.26));
+}
+/* al entrar a una herramienta, las capas caen una a una sobre la mesa */
+.tool.is-entering .pliego__layer{animation:capa .9s var(--ease-out) both;animation-delay:calc(.12s + var(--i) * .1s);}
+@keyframes capa{from{opacity:0;translate:0 -46px;scale:1.25;}}
 .drop:not(.is-compact) > .icon--lg{display:none;}
 .drop__title{font-weight:800;font-stretch:80%;font-size:1.375rem;line-height:1.15;}
 .drop__sub{color:var(--ink-2);font-size:var(--fs-md);}
@@ -319,7 +346,7 @@
 @media (max-width:820px){ .toasts{bottom:96px;} }
 
 /* ---------- firma: sobreimpresión ---------- */
-.press{position:fixed;inset:0;pointer-events:none;z-index:40;}
+.press{position:fixed;inset:0;pointer-events:none;z-index:40;perspective:1200px;}
 .press__sheet{
   position:fixed;
   width:120px;height:160px;
@@ -329,3 +356,9 @@
   transition:transform .75s var(--ease-out), opacity .3s ease;
 }
 .press__sheet--out{opacity:0;}
+.fly-sheet{
+  position:fixed;border-radius:3px;overflow:hidden;
+  background:var(--page);box-shadow:0 0 0 2px var(--tool), 0 18px 30px -12px rgba(28,31,43,.45);
+  will-change:transform, opacity;
+}
+.fly-sheet canvas{display:block;width:100%;height:100%;}

@@ -91,8 +91,65 @@
     if(instant){ void ink.offsetWidth; ink.style.transition = ''; }
   }
 
+  // Pliego en 3D: cada pieza del dibujo de una zona para soltar pasa a su propia
+  // capa, a distinta altura, y el conjunto se inclina siguiendo el puntero.
+  function pliego(drop){
+    var art = drop.querySelector('svg.drop__art');
+    if(!art || art.dataset.pliego) return;
+    var box = document.createElement('div');
+    box.className = 'drop__art pliego';
+    box.setAttribute('aria-hidden', 'true');
+    // los círculos son detalles de la hoja anterior (el sol de una foto, una cara): van con ella
+    var groups = [];
+    Array.prototype.slice.call(art.children).forEach(function(part){
+      if(part.tagName.toLowerCase() === 'circle' && groups.length) groups[groups.length - 1].push(part);
+      else groups.push([part]);
+    });
+    groups.forEach(function(group, i){
+      var layer = art.cloneNode(false);
+      layer.removeAttribute('class');
+      layer.setAttribute('class', 'pliego__layer');
+      layer.style.setProperty('--z', i - (groups.length - 1) / 2);
+      layer.style.setProperty('--i', i);
+      group.forEach(function(part){ layer.appendChild(part); });
+      box.appendChild(layer);
+    });
+    art.replaceWith(box);
+    if(!window.matchMedia('(pointer: fine)').matches) return;
+    drop.addEventListener('pointermove', function(e){
+      if(reduced()) return;
+      var r = drop.getBoundingClientRect();
+      box.style.setProperty('--ry', (((e.clientX - r.left) / r.width - .5) * 60).toFixed(1) + 'deg');
+      box.style.setProperty('--rx', (30 - ((e.clientY - r.top) / r.height - .5) * 36).toFixed(1) + 'deg');
+    });
+    drop.addEventListener('pointerleave', function(){ box.style.removeProperty('--rx'); box.style.removeProperty('--ry'); });
+  }
+
+  // Firma, texto o fecha recién puestos: aparecen de izquierda a derecha, como
+  // si la pluma los estuviera escribiendo.
+  function write(el){
+    if(!canAnimate(el)) return;
+    if(reduced()){ el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 }); return; }
+    var img = el.querySelector('img') || el;
+    img.animate([
+      { clipPath: 'inset(-10% 100% -10% 0)', filter: 'blur(1.5px)' },
+      { clipPath: 'inset(-10% 0 -10% 0)', filter: 'none' }
+    ], { duration: 950, easing: 'cubic-bezier(.45,.05,.3,1)' });
+  }
+
+  // Sello: baja desde arriba en profundidad, con su sombra, y golpea la hoja.
+  function stamp(el){
+    if(!canAnimate(el)) return;
+    if(reduced()){ el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 }); return; }
+    el.animate([
+      { opacity: 0, transform: 'translateZ(260px) rotate(-16deg)', filter: 'drop-shadow(0 40px 18px rgba(28,31,43,.35))' },
+      { opacity: 1, transform: 'translateZ(0) rotate(-3deg) scale(.9)', filter: 'drop-shadow(0 2px 2px rgba(28,31,43,.3))', offset: .7 },
+      { opacity: 1, transform: 'none', filter: 'none' }
+    ], { duration: 560, easing: 'cubic-bezier(.5,0,.6,1)' });
+  }
+
   F.motion = {
     EASE: EASE, reduced: reduced, capture: capture, play: play, exit: exit,
-    count: count, inkIn: inkIn, replay: replay, slideInk: slideInk
+    count: count, inkIn: inkIn, replay: replay, slideInk: slideInk, pliego: pliego, write: write, stamp: stamp
   };
 })(window.Fusor);

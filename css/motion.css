@@ -62,7 +62,7 @@
 .drop.is-over::before{animation:drift 1.4s linear infinite;}
 @keyframes drift{to{background-position:14px 14px;}}
 .drop.is-over .drop__art{animation:hover-up .9s var(--ease-out) infinite alternate;}
-@keyframes hover-up{to{transform:translateY(-6px);}}
+@keyframes hover-up{to{translate:0 -6px;}}
 .drop.is-compact .icon--lg{transition:transform .3s var(--ease-out);}
 .drop.is-compact:hover .icon--lg{transform:translateY(-3px);}
 
@@ -144,6 +144,8 @@
   .tool.is-entering .work__lede,.tool.is-entering .drop,.tool.is-entering .doc-head,
   .tool.is-entering .list-head,.tool.is-entering .side > *,.result{animation:fade .25s ease both;}
   .drop.is-over::before,.drop.is-over .drop__art,.btn--primary.is-busy{animation:none;}
+  .pliego,.drop:hover .pliego__layer,.drop.is-over .pliego__layer{transform:none;transition:none;animation:none;}
+  .tool.is-entering .pliego__layer{animation:none;}
   .page.is-selected .page__check,.page__rot,.page__stamp.is-new{animation:fade .2s ease both;}
   .page__stamp.is-new{transform:translate(-50%,-50%) rotate(-14deg);}
   .page--pick .page__sheet:hover,.pages--organize .page__sheet:hover{transform:none;}
