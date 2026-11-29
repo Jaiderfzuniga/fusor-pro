@@ -3,7 +3,6 @@
 (function(F){
   "use strict";
 
-  var PDFLib = window.PDFLib;
   var MAX_BYTES = 200 * 1024 * 1024; // más que esto suele colgar la pestaña en un celular
 
   // pdf.js llega con defer (js/core/pdfjs-loader.js), después de este script.

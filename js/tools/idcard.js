@@ -43,7 +43,7 @@
         F.scanner.open({
           aspect: aspect(),
           title: 'Escanear el ' + (key === 'front' ? 'frente' : 'reverso') + ' del ' + docSize().label,
-          onCapture: function(file){ handle([file]); },
+          onCapture: function(file){ F.libs.ready().then(function(){ handle([file]); }); },
           onFail: fallback
         });
       };
