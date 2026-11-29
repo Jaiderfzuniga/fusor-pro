@@ -35,7 +35,7 @@
 .sign-page.is-current .page__label{color:var(--tool-text);}
 .sign-page__count{font-size:var(--fs-xs);color:var(--ink-3);font-weight:600;}
 
-.sign-layer{position:absolute;inset:0;z-index:1;}
+.sign-layer{position:absolute;inset:0;z-index:1;perspective:900px;}
 /* la vista previa no se pudo dibujar (navegador antiguo o sin pdf.js) */
 .sheet-note{
   position:absolute;left:8%;right:8%;top:8%;

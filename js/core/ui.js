@@ -22,6 +22,7 @@
     // data-camera="environment" (cámara trasera) o "user" (frontal): botón opcional
     // «Tomar foto» debajo de la zona. Solo se ve en celulares y tabletas (CSS).
     if(el.dataset.camera) camera(el, onFiles);
+    if(F.motion && F.motion.pliego) F.motion.pliego(el);
 
     el.addEventListener('dragenter', function(e){ e.preventDefault(); depth++; el.classList.add('is-over'); });
     el.addEventListener('dragover', function(e){ e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; });
@@ -109,20 +110,54 @@
       layer.appendChild(s);
       var dx = (r.left + r.width / 2) - cx, dy = (r.top + r.height / 2) - cy;
       var sx = r.width / W, sy = r.height / H;
-      var mis = (i - 1) * 9, rot = (i % 2 ? 1 : -1) * (3 + i);
+      // las hojas llegan abiertas en abanico, a distintas alturas, se juntan
+      // temblando hasta quedar en registro y el pliego se inclina y vuela al botón
+      var mis = (i - 1) * 9, rot = (i % 2 ? 1 : -1) * (3 + i), side = i % 2 ? 1 : -1;
+      var fan = 'translate3d(' + (side * (40 + i * 18)) + 'px,' + (-30 - i * 10) + 'px,' + (60 + i * 40) + 'px) rotateY(' + (side * -24) + 'deg) rotateX(18deg) rotate(' + (rot * 2) + 'deg)';
       var frames = [
         { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + sx + ',' + sy + ')', opacity: .95, offset: 0 },
-        { transform: 'translate(' + mis + 'px,' + (-mis * .6) + 'px) rotate(' + rot + 'deg) scale(1)', opacity: .92, offset: .5, easing: EASE },
-        { transform: 'translate(' + (-mis * .35) + 'px,' + (mis * .25) + 'px) rotate(' + (-rot * .3) + 'deg)', offset: .64 },
-        { transform: 'translate(' + (mis * .12) + 'px,0) rotate(0deg)', offset: .76 },
-        { transform: 'translate(0,0) scale(1)', opacity: .92, offset: .84 },
-        { transform: 'translate(' + tx + 'px,' + ty + 'px) scale(.12,.08)', opacity: 0, offset: 1 }
+        { transform: fan, opacity: .92, offset: .36, easing: EASE },
+        { transform: 'translate3d(' + mis + 'px,' + (-mis * .6) + 'px,' + (i * 6) + 'px) rotate(' + rot + 'deg)', opacity: .92, offset: .56, easing: EASE },
+        { transform: 'translate3d(' + (-mis * .35) + 'px,' + (mis * .25) + 'px,0) rotate(' + (-rot * .3) + 'deg)', offset: .67 },
+        { transform: 'translate3d(' + (mis * .12) + 'px,0,0) rotate(0deg)', offset: .77 },
+        { transform: 'translate3d(0,0,0) scale(1)', opacity: .92, offset: .84 },
+        { transform: 'translate(' + tx + 'px,' + ty + 'px) rotateX(55deg) rotate(18deg) scale(.12,.08)', opacity: 0, offset: 1 }
       ];
-      return s.animate(frames, { duration: 1500, delay: i * 50, easing: 'linear', fill: 'both' }).finished;
+      return s.animate(frames, { duration: 1800, delay: i * 50, easing: 'linear', fill: 'both' }).finished;
     });
     await Promise.all(runs).catch(function(){});
     layer.innerHTML = '';
   }
 
-  F.ui = { dropzone: dropzone, onlyPdfs: onlyPdfs, toast: toast, setBusy: setBusy, press: press };
+  // Descarga: una copia de la hoja se inclina y vuela hacia arriba a la derecha,
+  // donde el navegador muestra las descargas.
+  function fly(fromEl){
+    if(U.reducedMotion() || !fromEl || !document.body.animate) return;
+    var layer = document.querySelector('[data-press]'); if(!layer) return;
+    var r = fromEl.getBoundingClientRect();
+    var top = Math.max(r.top, 0), bottom = Math.min(r.bottom, window.innerHeight);
+    if(bottom - top < 40) return;
+    var w = Math.min(r.width, 220), h = w * (r.height / r.width);
+    var s = document.createElement('div');
+    s.className = 'fly-sheet';
+    s.style.width = w + 'px'; s.style.height = h + 'px';
+    s.style.left = (r.left + r.width / 2 - w / 2) + 'px';
+    s.style.top = ((top + bottom) / 2 - h / 2) + 'px';
+    var src = fromEl.querySelector('canvas');
+    if(src && src.width){
+      var c = document.createElement('canvas');
+      c.width = Math.round(w * 1.5); c.height = Math.round(h * 1.5);
+      try{ c.getContext('2d').drawImage(src, 0, 0, c.width, c.height); s.appendChild(c); }catch(e){}
+    }
+    layer.appendChild(s);
+    var sr = s.getBoundingClientRect();
+    var dx = window.innerWidth - 60 - (sr.left + sr.width / 2), dy = 20 - (sr.top + sr.height / 2);
+    s.animate([
+      { transform: 'none', opacity: 1 },
+      { transform: 'translate3d(0,-20px,80px) rotateX(24deg) rotate(-4deg)', opacity: 1, offset: .25 },
+      { transform: 'translate3d(' + dx + 'px,' + dy + 'px,0) rotateX(60deg) rotate(20deg) scale(.08)', opacity: 0 }
+    ], { duration: 1000, easing: 'cubic-bezier(.6,0,.35,1)' }).finished.catch(function(){}).then(function(){ s.remove(); });
+  }
+
+  F.ui = { dropzone: dropzone, onlyPdfs: onlyPdfs, toast: toast, setBusy: setBusy, press: press, fly: fly };
 })(window.Fusor);
