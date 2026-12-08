@@ -50,13 +50,64 @@ test('Comprimir reduce un PDF pesado y nunca lo agranda', async ({ page }) => {
   const original = await pdf({ paginas: 2, pesado: true });
   await page.setInputFiles('#tool-compress [data-drop] input[type=file]', archivo('pesado.pdf', 'application/pdf', original));
   await expect(page.locator('[data-cmp-go]')).toBeEnabled();
-  for(const nivel of ['medium', 'strong', 'light']){
+  for(const nivel of ['medium', 'gentle', 'strong', 'light']){
     await page.check('input[name=cmpLevel][value=' + nivel + ']');
     const { bytes } = await descargar(page, '[data-cmp-go]');
     expect((await leerPdf(bytes)).getPageCount()).toBe(2);
     expect(bytes.length).toBeLessThanOrEqual(original.length);
     if(nivel !== 'light') expect(bytes.length).toBeLessThan(original.length / 2);
   }
+  expect(errores).toEqual([]);
+});
+
+test('Comprimir Suave baja cerca de un 20 % sin tocar el texto ni el tamaño de las fotos', async ({ page }) => {
+  const errores = await abrir(page, 'comprimir');
+  // una foto JPG de alta calidad (degradado con grano) y texto real encima
+  const foto = Buffer.from(await page.evaluate(async () => {
+    const c = document.createElement('canvas'); c.width = 2000; c.height = 1500;
+    const x = c.getContext('2d'), img = x.createImageData(2000, 1500), d = img.data;
+    for(let i = 0, n = 2000 * 1500; i < n; i++){
+      const px = i % 2000, py = (i / 2000) | 0, g = (Math.sin(i * 12.9898) * 43758.5453 % 1) * 24;
+      d[i * 4] = px / 8 + g; d[i * 4 + 1] = py / 6 + g; d[i * 4 + 2] = 150 + g; d[i * 4 + 3] = 255;
+    }
+    x.putImageData(img, 0, 0);
+    const b = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.98));
+    return Array.from(new Uint8Array(await b.arrayBuffer()));
+  }));
+  const { PDFLib } = require('./ayudas');
+  const src = await PDFLib.PDFDocument.create(), font = await src.embedFont(PDFLib.StandardFonts.Helvetica);
+  const pg = src.addPage([595, 842]), jpg = await src.embedJpg(foto);
+  pg.drawImage(jpg, { x: 40, y: 300, width: 515, height: 386 });
+  pg.drawText('Informe con foto', { x: 40, y: 760, size: 24, font });
+  const original = Buffer.from(await src.save());
+
+  await page.setInputFiles('#tool-compress [data-drop] input[type=file]', archivo('foto.pdf', 'application/pdf', original));
+  await page.check('input[name=cmpLevel][value=gentle]');
+  await expect(page.locator('#cmpGray')).toBeDisabled();
+  const { bytes } = await descargar(page, '[data-cmp-go]');
+  expect(bytes.length).toBeLessThanOrEqual(original.length * 0.85);   // baja al menos ~15-20 %
+  expect(bytes.length).toBeGreaterThan(original.length * 0.25);       // sin aplastar la calidad
+  await expect(page.locator('[data-cmp-result-meta]')).toContainText('el texto sigue intacto');
+  const calidad = +(await page.locator('[data-cmp-result-meta]').textContent()).match(/al (\d+) % de calidad/)[1];
+  expect(calidad).toBeGreaterThanOrEqual(78);
+
+  // el texto sigue siendo texto (la fuente está) y la foto conserva su tamaño en píxeles
+  const out = await leerPdf(bytes), res = out.getPage(0).node.Resources();
+  expect(res.lookup(PDFLib.PDFName.of('Font'))).toBeTruthy();
+  const xo = res.lookup(PDFLib.PDFName.of('XObject')), im = out.context.lookup(xo.get(xo.keys()[0]));
+  expect(im.dict.get(PDFLib.PDFName.of('Filter')).toString()).toBe('/DCTDecode');
+  expect(im.dict.get(PDFLib.PDFName.of('Width')).asNumber()).toBe(2000);
+  expect(errores).toEqual([]);
+});
+
+test('Comprimir Suave en un PDF sin fotos no lo empeora', async ({ page }) => {
+  const errores = await abrir(page, 'comprimir');
+  const original = await pdf({ paginas: 3 });
+  await page.setInputFiles('#tool-compress [data-drop] input[type=file]', archivo('texto.pdf', 'application/pdf', original));
+  await page.check('input[name=cmpLevel][value=gentle]');
+  const { bytes } = await descargar(page, '[data-cmp-go]');
+  expect(bytes.length).toBeLessThanOrEqual(original.length);
+  expect((await leerPdf(bytes)).getPageCount()).toBe(3);
   expect(errores).toEqual([]);
 });
 
