@@ -9,14 +9,23 @@
 
   function isImage(file){ return TYPES.test(file.type || '') || EXT.test(file.name || ''); }
 
+  var MAX_PIXELS = 100e6;
+
   async function load(file){
     if(file.size > MAX_BYTES) throw new Error('Es demasiado grande (máximo 40 MB).');
     if(file.size === 0) throw new Error('El archivo está vacío.');
-    try{ return await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+    var bmp;
+    try{ bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
     catch(e){
-      try{ return await createImageBitmap(file); }
+      try{ bmp = await createImageBitmap(file); }
       catch(e2){ throw new Error(/\.hei[cf]$/i.test(file.name) ? 'Las fotos HEIC no se pueden abrir aquí; compártela como JPG.' : 'No se pudo abrir la imagen.'); }
     }
+    // una imagen pequeña en bytes pero enorme en píxeles colgaría la pestaña
+    if(bmp.width * bmp.height > MAX_PIXELS){
+      if(bmp.close) bmp.close();
+      throw new Error('La imagen tiene demasiados píxeles (máximo 100 megapíxeles).');
+    }
+    return bmp;
   }
 
   // Dibuja la imagen girada (múltiplos de 90°), sin pasar de maxSide px por lado.
