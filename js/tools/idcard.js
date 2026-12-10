@@ -117,11 +117,12 @@
     }
 
     // ---------- composición de la hoja ----------
-    function layout(){
+    // ghost: cuántas piezas suponer cuando aún no hay fotos (para la guía de la vista previa)
+    function layout(ghost){
       var d = docSize(), sheet = SHEETS[opt('idSheet')] || SHEETS.letter;
       var want = +opt('idScale') / 100;
       var used = sides().filter(function(s){ return s.work; });
-      var n = Math.max(1, used.length);
+      var n = Math.max(1, ghost || used.length);
       var aw = sheet.w - MARGIN * 2, ah = sheet.h - MARGIN * 2;
       // uno debajo del otro o, si así cabe más grande (carnés de pie), lado a lado
       var stacked = Math.min(aw / d.w, (ah - GAP * (n - 1)) / (d.h * n));
@@ -131,11 +132,12 @@
       var w = d.w * scale, h = d.h * scale;
       var totalW = row ? w * n + GAP * (n - 1) : w, totalH = row ? h : h * n + GAP * (n - 1);
       var left = (sheet.w - totalW) / 2, top = Math.max(MARGIN, (sheet.h - totalH) / 2);
+      function at(i){ return { x: row ? left + i * (w + GAP) : left, y: row ? top : top + i * (h + GAP) }; }
+      var spots = [];
+      for(var i = 0; i < n; i++) spots.push(at(i));
       return {
-        sheet: sheet, scale: scale, want: want, w: w, h: h,
-        items: used.map(function(s, i){
-          return { slot: s, x: row ? left + i * (w + GAP) : left, y: row ? top : top + i * (h + GAP) };
-        })
+        sheet: sheet, scale: scale, want: want, w: w, h: h, spots: spots,
+        items: used.map(function(s, i){ return { slot: s, x: spots[i].x, y: spots[i].y }; })
       };
     }
 
@@ -172,6 +174,15 @@
     function renderPreview(){
       var L = layout();
       var c = pageCanvas(L, 60);
+      if(!L.items.length){
+        // hoja vacía: guías de dónde irán el frente y el reverso, al tamaño real
+        var G = layout(docSize().sides === 1 ? 1 : 2), px = 60 / 25.4, ctx = c.getContext('2d');
+        var sub = fmtMm(G.w) + ' × ' + fmtMm(G.h) + ' cm · ' + Math.round(G.scale * 100) + ' %';
+        G.spots.forEach(function(p, i){
+          IM.ghost(ctx, { x: p.x * px, y: p.y * px, w: G.w * px, h: G.h * px },
+            { kind: i ? 'back' : 'card', label: i ? 'Reverso' : 'Frente', sub: sub, alpha: i ? 0.7 : 1, ink: '#00838a', text: '#006a70' });
+        });
+      }
       c.setAttribute('role', 'img');
       c.setAttribute('aria-label', 'Vista previa de la hoja ' + L.sheet.label);
       preview.innerHTML = '';

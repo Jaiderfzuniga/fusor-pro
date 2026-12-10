@@ -146,5 +146,50 @@
     return canvas;
   }
 
-  F.imaging = { isImage: isImage, load: load, draw: draw, jpegBytes: jpegBytes, pngBytes: pngBytes, clean: clean };
+  // Guía de una vista previa vacía: dónde irá cada pieza, con la tinta de la
+  // herramienta. kind: 'card' (frente de un documento), 'back' (reverso) o 'face'.
+  function toolInk(){ return getComputedStyle(document.body).getPropertyValue('--tool').trim() || '#62677b'; }
+
+  function ghost(ctx, r, o){
+    var ink = o.ink || toolInk(), u = Math.min(r.w, r.h), a = o.alpha == null ? 1 : o.alpha;
+    var rad = Math.max(2, u * 0.06);
+    function shape(){ ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(r.x, r.y, r.w, r.h, rad); else ctx.rect(r.x, r.y, r.w, r.h); }
+    ctx.save();
+    ctx.fillStyle = ink; ctx.strokeStyle = ink;
+    ctx.globalAlpha = a * 0.07; shape(); ctx.fill();
+    ctx.globalAlpha = a * 0.22;
+    if(o.kind === 'face'){
+      ctx.beginPath(); ctx.ellipse(r.x + r.w / 2, r.y + r.h * 0.4, r.w * 0.2, r.h * 0.19, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(r.x + r.w / 2, r.y + r.h * 1.02, r.w * 0.42, r.h * 0.34, 0, Math.PI, 0); ctx.fill();
+    }else if(o.kind === 'back'){
+      ctx.fillRect(r.x, r.y + r.h * 0.16, r.w, r.h * 0.14);
+      for(var i = 0; i < 18; i++) ctx.fillRect(r.x + r.w * (0.1 + i * 0.03), r.y + r.h * 0.66, r.w * (i % 3 ? 0.012 : 0.02), r.h * 0.18);
+    }else{
+      ctx.fillRect(r.x + r.w * 0.07, r.y + r.h * 0.2, r.w * 0.26, r.h * 0.6);
+      for(var j = 0; j < 4; j++) ctx.fillRect(r.x + r.w * 0.4, r.y + r.h * (0.26 + j * 0.13), r.w * (j % 2 ? 0.34 : 0.48), r.h * 0.05);
+    }
+    ctx.globalAlpha = a * 0.75;
+    ctx.lineWidth = Math.max(1.5, u * 0.012);
+    ctx.setLineDash([Math.max(4, u * 0.05), Math.max(3, u * 0.035)]);
+    shape(); ctx.stroke();
+    ctx.setLineDash([]);
+    if(o.label){
+      var fs = Math.max(10, u * (o.kind === 'face' ? 0.13 : 0.12));
+      ctx.globalAlpha = a;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      var cx = r.x + r.w / 2, cy = o.kind === 'face' ? r.y + r.h * 0.84 : r.y + r.h / 2;
+      // fondo de papel para que el rótulo se lea sobre el dibujo
+      ctx.font = '800 ' + fs + 'px Archivo, system-ui, sans-serif';
+      var tw = Math.max(ctx.measureText(o.label).width, o.sub ? ctx.measureText(o.sub).width * 0.72 : 0);
+      var bh = o.sub ? fs * 2.35 : fs * 1.5;
+      ctx.fillStyle = '#ffffff'; ctx.globalAlpha = a * 0.88;
+      ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(cx - tw / 2 - fs * 0.5, cy - bh / 2, tw + fs, bh, fs * 0.3); else ctx.rect(cx - tw / 2 - fs * 0.5, cy - bh / 2, tw + fs, bh); ctx.fill();
+      ctx.globalAlpha = a; ctx.fillStyle = o.text || ink;
+      ctx.fillText(o.label, cx, o.sub ? cy - fs * 0.45 : cy);
+      if(o.sub){ ctx.font = '600 ' + fs * 0.68 + 'px Archivo, system-ui, sans-serif'; ctx.fillStyle = '#464b5e'; ctx.fillText(o.sub, cx, cy + fs * 0.6); }
+    }
+    ctx.restore();
+  }
+
+  F.imaging = { isImage: isImage, load: load, draw: draw, jpegBytes: jpegBytes, pngBytes: pngBytes, clean: clean, ghost: ghost };
 })(window.Fusor);

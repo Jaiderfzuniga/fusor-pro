@@ -82,6 +82,9 @@
 .drop__art .r{transform-box:fill-box;transform-origin:center;}
 .drop:hover .drop__art .r,.drop.is-over .drop__art .r{transform:rotate(90deg);}
 .drop.is-compact .drop__art{display:none;}
+/* sin archivo, la zona para soltar es la mesa de trabajo entera: sin vacío debajo */
+.tool:not(#tool-photo) .work > .drop:not(.is-compact){min-height:clamp(320px, calc(100dvh - var(--bar-h) - 300px), 480px);}
+.tool:not(#tool-photo) .work > .drop:not(.is-compact) .pliego{width:260px;height:182px;margin-bottom:var(--s-4);}
 
 /* pliego en 3D: cada pieza del dibujo en su capa (motion.js), siempre en
    perspectiva, flotando, inclinado con el puntero y abierto al pasar encima */
