@@ -365,3 +365,52 @@
   will-change:transform, opacity;
 }
 .fly-sheet canvas{display:block;width:100%;height:100%;}
+
+/* ---------- profundidad del panel lateral ----------
+   El panel es una bandeja de papel; cada opción, una hoja encima: sube al
+   pasar el puntero y la elegida queda más alta, con sombra de su tinta.
+   Los campos de texto, en cambio, quedan hundidos. */
+.side{
+  background:var(--paper);
+  box-shadow:inset 14px 0 18px -16px rgba(28,31,43,.18);
+}
+.mode,.btn--quiet,.chip,.tally{
+  background:var(--sheet);
+  border-color:transparent;
+  box-shadow:0 0 0 1px var(--rule), 0 1px 2px rgba(28,31,43,.06), 0 4px 10px -6px rgba(28,31,43,.16);
+}
+.mode,.btn--quiet,.chip{transition:transform .18s var(--ease-out), box-shadow .2s var(--ease-out), background-color .2s, color .15s;}
+.mode:hover,.btn--quiet:hover:not(:disabled),.chip:hover{
+  transform:translateY(-1px);
+  border-color:transparent;
+  background:var(--sheet);
+  box-shadow:0 0 0 1px var(--rule-strong), 0 2px 4px rgba(28,31,43,.08), 0 10px 20px -10px rgba(28,31,43,.28);
+}
+.mode:active,.btn--quiet:active:not(:disabled),.chip:active{transform:translateY(1px);box-shadow:0 0 0 1px var(--rule-strong), 0 1px 2px rgba(28,31,43,.1);}
+.mode:has(input:checked),.mode:has(input:checked):hover{
+  transform:translateY(-2px);
+  border-color:transparent;
+  background:var(--tool-wash);
+  box-shadow:0 0 0 1.5px var(--tool), 0 2px 4px rgba(28,31,43,.08), 0 12px 22px -12px var(--tool);
+}
+.field__control{box-shadow:inset 0 1px 3px rgba(28,31,43,.10);}
+.field__control:focus-within{box-shadow:inset 0 1px 3px rgba(28,31,43,.10), 0 0 0 3px var(--tool-wash);}
+
+/* dos opciones cortas (Horizontal / Vertical): botones segmentados como los de 3 y 4 */
+.modes--2 .mode{position:relative;padding:var(--s-2) var(--s-1);}
+.modes--2 .mode input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;}
+.modes--2 .mode__name{white-space:nowrap;}
+.modes--2 .mode:has(input:checked) .mode__name{color:var(--tool-text);}
+.modes--2 .mode:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2px;}
+
+@media (prefers-reduced-motion: reduce){
+  .mode,.btn--quiet,.chip,.mode:hover,.btn--quiet:hover:not(:disabled),.chip:hover,.mode:has(input:checked){transform:none;}
+}
+.tally{border:none;}
+[data-theme="dark"] .side{box-shadow:inset 14px 0 18px -16px rgba(0,0,0,.6);}
+[data-theme="dark"] .mode,[data-theme="dark"] .btn--quiet,[data-theme="dark"] .chip,[data-theme="dark"] .tally{box-shadow:0 0 0 1px var(--rule), 0 1px 2px rgba(0,0,0,.4), 0 4px 10px -6px rgba(0,0,0,.7);}
+[data-theme="dark"] .mode:hover,[data-theme="dark"] .btn--quiet:hover:not(:disabled),[data-theme="dark"] .chip:hover{box-shadow:0 0 0 1px var(--rule-strong), 0 2px 4px rgba(0,0,0,.5), 0 10px 20px -10px rgba(0,0,0,.8);}
+[data-theme="dark"] .mode:has(input:checked){box-shadow:0 0 0 1.5px var(--tool), 0 2px 4px rgba(0,0,0,.5), 0 12px 22px -12px var(--tool);}
+[data-theme="dark"] .field__control{box-shadow:inset 0 1px 3px rgba(0,0,0,.5);}
+/* en paneles largos (Firmar) nada se aplasta: el panel se desplaza */
+.side > *{flex-shrink:0;}
