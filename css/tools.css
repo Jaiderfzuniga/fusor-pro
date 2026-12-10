@@ -114,6 +114,7 @@
 .id-slot__opt{font-weight:500;color:var(--ink-3);}
 .drop--slot{min-height:190px;padding:var(--s-6) var(--s-4);}
 .drop--slot > .icon--lg{display:block !important;}
+.drop--slot .pliego{width:168px;height:118px;}
 .drop--slot .drop__title{font-size:var(--fs-lg);}
 
 .crop{border-radius:var(--radius);overflow:hidden;background:var(--paper-3);}

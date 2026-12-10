@@ -96,13 +96,29 @@
       return { spots: spots, max: cols * rows };
     }
 
+    // sin foto: el recuadro de la foto con la silueta guía
+    function emptyPhoto(s){
+      var c = document.createElement('canvas'), k = 120 / 25.4;
+      c.width = Math.round(s.w * k); c.height = Math.round(s.h * k);
+      var ctx = c.getContext('2d');
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height);
+      IM.ghost(ctx, { x: 3, y: 3, w: c.width - 6, h: c.height - 6 }, { kind: 'face', label: s.label, ink: '#f15060', text: '#c42a3c' });
+      return c;
+    }
+
     function sheetCanvas(dpi){
       var s = size(), px = dpi / 25.4, G = grid();
       var c = document.createElement('canvas');
       c.width = Math.round(SHEET.w * px); c.height = Math.round(SHEET.h * px);
       var ctx = c.getContext('2d');
       ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height);
-      if(!st.work) return c;
+      if(!st.work){
+        // sin foto: guías de dónde irá cada copia
+        G.spots.forEach(function(p, i){
+          IM.ghost(ctx, { x: p.x * px, y: p.y * px, w: s.w * px, h: s.h * px }, { kind: 'face', label: i ? '' : s.label, alpha: i ? 0.55 : 1, ink: '#f15060', text: '#c42a3c' });
+        });
+        return c;
+      }
       var img = photo(dpi);
       ctx.strokeStyle = '#b8bcc8'; ctx.lineWidth = Math.max(1, px * 0.15);
       G.spots.forEach(function(p){
@@ -131,7 +147,7 @@
         preview.classList.remove('is-photo');
         previewNote.textContent = st.work ? 'Hoja Carta · ' + U.plural(grid().spots.length, 'copia', 'copias') + ' de ' + s.label : 'Hoja Carta · sube una foto';
       }else{
-        c = st.work ? photo(120) : document.createElement('canvas');
+        c = st.work ? photo(120) : emptyPhoto(s);
         preview.style.setProperty('--ratio', s.w / s.h);
         preview.classList.add('is-photo');
         previewNote.textContent = 'Foto de ' + s.label + ' a 300 ppp (' + Math.round(s.w / 25.4 * DPI) + ' × ' + Math.round(s.h / 25.4 * DPI) + ' px)';
