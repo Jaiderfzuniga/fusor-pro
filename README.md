@@ -18,6 +18,10 @@ Herramienta web para trabajar con PDF directamente en el navegador. Ningún arch
 
 En el celular, Firmar, Imágenes a PDF y Foto 3×4 muestran además un botón opcional **«Tomar foto con la cámara»** (trasera para documentos, frontal para la foto 3×4). Ampliar tiene **«Escanear con la cámara»** (también con la cámara web del computador): video en vivo con un marco del tamaño del documento; cuando lo detecta dentro del marco, con su forma y quieto un momento, toma la foto solo (también se puede capturar a mano). Funciona mejor con el documento sobre una superficie de otro color y la cámara de frente.
 
+**Imágenes a PDF** tiene además **«Escanear hojas con la cámara»**: la cámara queda abierta y cada hoja se toma sola cuando está quieta dentro del recuadro. Se buscan sus cuatro esquinas, se endereza como si se hubiera escaneado de frente (aunque la foto salga torcida o en ángulo) y se limpia. La misma hoja no se toma dos veces: hay que cambiarla o tocar el botón. Al tocar «Listo», las hojas quedan en la lista para ordenarlas y descargar el PDF.
+
+**Instalable y sin internet:** publicada (no con doble clic), FUSOR se puede instalar como app desde el navegador (botón «Instalar» o el menú del navegador) y funciona sin conexión. `sw.js` guarda la página y todo lo que usa la primera vez que se abre. Con internet siempre pide la versión nueva, así que las actualizaciones llegan solas. Si se agrega o quita un archivo de la página, hay que añadirlo a la lista de `sw.js` y subir `VERSION`; una prueba automática avisa si falta alguno.
+
 Cada herramienta tiene su propia URL: `#unir`, `#dividir`, `#organizar`, `#firmar`, `#comprimir`, `#imagenes`, `#ampliar`, `#foto`.
 
 Modo claro u oscuro: el botón junto al logo (luna / sol) cambia el tema y lo recuerda en el navegador; mientras no se use, sigue la configuración del sistema. Las hojas de los documentos se ven siempre blancas. En pantallas angostas las pestañas se ordenan en 4 arriba y 3 abajo.
@@ -54,6 +58,7 @@ fusor-pro/
 │   │   ├── theme.js        → modo claro u oscuro (se carga en <head>)
 │   │   ├── utils.js        → utilidades (rangos de páginas, nombres, tamaños)
 │   │   ├── engine.js       → leer, validar, unir y construir PDF; miniaturas
+│   │   ├── pwa.js          → app instalable: registra sw.js y el botón «Instalar»
 │   │   ├── libs.js         → carga pdf-lib, fflate y pdf.js en segundo plano (la página responde sin esperarlas)
 │   │   ├── pdfjs-loader.js → prepara pdf.js (con doble clic, sin worker)
 │   │   ├── motion.js       → animaciones

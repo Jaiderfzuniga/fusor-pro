@@ -45,7 +45,7 @@
     // hay cámara disponible, se usa la foto normal del sistema
     var scan = el.hasAttribute('data-camera-scan');
     btn.className = 'btn btn--quiet drop__camera' + (scan ? ' drop__camera--scan' : '');
-    btn.innerHTML = U.icon('camera') + '<span>' + (scan ? 'Escanear con la cámara' : 'Tomar foto con la cámara') + '</span>';
+    btn.innerHTML = U.icon('camera') + '<span>' + (el.dataset.cameraLabel || (scan ? 'Escanear con la cámara' : 'Tomar foto con la cámara')) + '</span>';
     btn.addEventListener('click', function(){
       if(scan && el._scan) el._scan(function(){ cam.click(); });
       else cam.click();

@@ -202,9 +202,29 @@ function videoDeTarjeta(conTarjeta = true){
   return archivo;
 }
 
+// Video 640×480 de una hoja carta blanca (de pie) con renglones de texto sobre una mesa oscura.
+function videoDeHoja(){
+  const fs = require('fs'), os = require('os'), path = require('path');
+  const W = 640, H = 480, hh = 400, hw = Math.round(400 * 216 / 279);
+  const x0 = (W - hw) / 2, y0 = (H - hh) / 2;
+  const mesa = [70, 120, 140], hoja = [235, 128, 128], tinta = [40, 128, 128];
+  const color = (x, y) => {
+    if(x < x0 || x >= x0 + hw || y < y0 || y >= y0 + hh) return mesa;
+    const fila = (y - y0 - 40) % 26;
+    return y - y0 > 40 && y - y0 < hh - 50 && fila < 6 && x - x0 > 30 && x - x0 < hw - 40 ? tinta : hoja;
+  };
+  const Y = Buffer.alloc(W * H), U = Buffer.alloc(W * H / 4), V = Buffer.alloc(W * H / 4);
+  for(let y = 0; y < H; y++) for(let x = 0; x < W; x++) Y[y * W + x] = color(x, y)[0];
+  for(let y = 0; y < H / 2; y++) for(let x = 0; x < W / 2; x++){ const c = color(x * 2, y * 2); U[y * W / 2 + x] = c[1]; V[y * W / 2 + x] = c[2]; }
+  const cuadro = Buffer.concat([Buffer.from('FRAME\n'), Y, U, V]);
+  const archivo = path.join(os.tmpdir(), 'fusor-camara-hoja.y4m');
+  fs.writeFileSync(archivo, Buffer.concat([Buffer.from(`YUV4MPEG2 W${W} H${H} F15:1 Ip A1:1 C420jpeg\n`)].concat(Array(15).fill(cuadro))));
+  return archivo;
+}
+
 function archivo(nombre, mimeType, buffer){ return { name: nombre, mimeType, buffer }; }
 
 const esJpg = b => b[0] === 0xff && b[1] === 0xd8;
 const esZip = b => b[0] === 0x50 && b[1] === 0x4b;
 
-module.exports = { videoDeTarjeta, abrir, descargar, pdf, imagen, docx, leerPdf, archivo, esJpg, esZip, PDFLib, fflate };
+module.exports = { videoDeTarjeta, videoDeHoja, abrir, descargar, pdf, imagen, docx, leerPdf, archivo, esJpg, esZip, PDFLib, fflate };

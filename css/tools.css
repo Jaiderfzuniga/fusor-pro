@@ -66,6 +66,8 @@
 .scanner__bottom{display:flex;flex-direction:column;align-items:center;gap:var(--s-3);padding:var(--s-4) var(--s-4) var(--s-6);text-align:center;}
 .scanner__status{min-height:1.5em;font-weight:700;font-size:var(--fs-lg);}
 .scanner__help{font-size:var(--fs-sm);color:rgba(255,255,255,.7);max-width:40ch;}
+.scanner__done{min-width:200px;background:#ffffff;color:#14161f;}
+.scanner__done:hover:not(:disabled){filter:none;background:#e8eaef;}
 .scanner__shot{
   position:relative;width:72px;height:72px;border-radius:50%;
   border:4px solid #fff;background:rgba(255,255,255,.18);

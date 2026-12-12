@@ -6,6 +6,9 @@
   <title>FUSOR — Herramientas PDF en tu navegador</title>
   <meta name="description" content="Une, divide, organiza, firma y comprime PDF; convierte fotos a PDF y amplía documentos al 150 %. Todo en tu navegador: nada se sube a un servidor." />
   <meta name="theme-color" content="#f4f5f7" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-title" content="FUSOR" />
   <!-- Seguridad: solo se carga código del propio sitio; nada se envía a otros servidores. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self' data:; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' blob: data:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests" />
   <meta name="referrer" content="no-referrer" />
@@ -77,6 +80,9 @@
     <button class="theme-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Cambiar a modo oscuro" title="Modo oscuro">
       <svg class="icon theme-btn__moon" aria-hidden="true"><use href="#i-moon"/></svg>
       <svg class="icon theme-btn__sun" aria-hidden="true"><use href="#i-sun"/></svg>
+    </button>
+    <button class="install-btn" type="button" data-install hidden title="Instalar FUSOR en este equipo; funciona sin internet">
+      <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span>Instalar</span>
     </button>
 
     <nav class="tabs" role="tablist" aria-label="Herramientas">
@@ -533,7 +539,7 @@
           <p class="work__lede">Junta varias fotos en un solo PDF, una por página. Ideal para documentos escaneados con el celular.</p>
         </div>
 
-        <div class="drop" data-drop="images" data-camera="environment" tabindex="0" role="button" aria-label="Elegir imágenes para convertir a PDF">
+        <div class="drop" data-drop="images" data-camera="environment" data-camera-scan data-camera-label="Escanear hojas con la cámara" tabindex="0" role="button" aria-label="Elegir imágenes para convertir a PDF">
           <svg class="drop__art" viewBox="0 0 148 104" aria-hidden="true">
             <g class="a"><rect x="26" y="14" width="54" height="72" rx="3" fill="var(--green)" opacity=".6"/></g>
             <g class="b"><rect x="58" y="22" width="64" height="74" rx="3" fill="var(--yellow)"/></g>
@@ -875,7 +881,8 @@
       <button class="scanner__shot" type="button" data-scan-shot aria-label="Tomar la foto ahora">
         <span class="scanner__ring" data-scan-ring aria-hidden="true"></span>
       </button>
-      <p class="scanner__help">Se toma sola cuando el documento está quieto dentro del recuadro. También puedes tocar el botón.</p>
+      <p class="scanner__help" data-scan-help>Se toma sola cuando el documento está quieto dentro del recuadro. También puedes tocar el botón.</p>
+      <button class="btn btn--tool scanner__done" type="button" data-scan-done hidden>Listo</button>
     </div>
   </dialog>
 
@@ -1007,6 +1014,7 @@
   <script src="js/core/engine.js"></script>
   <script src="js/core/motion.js"></script>
   <script src="js/core/ui.js"></script>
+  <script src="js/core/pwa.js"></script>
   <script src="js/core/convert.js"></script>
   <script src="js/core/export.js"></script>
   <script src="js/core/signpad.js"></script>
