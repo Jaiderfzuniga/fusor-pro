@@ -2,7 +2,7 @@
    escaneado con el celular) en un solo PDF: una imagen por página. */
 (function(F){
   "use strict";
-  var U = F.util, UI = F.ui, IM = F.imaging;
+  var U = F.util, UI = F.ui, IM = F.imaging, CR = F.cropper;
   var MM = 72 / 25.4;
   var PAGES = {
     a4:     { w: 210 * MM, h: 297 * MM },
@@ -26,7 +26,9 @@
     var list = [];   // { id, name, size, bitmap, url, rotate, ratio }
     var busy = false, lastUrl = null;
 
-    UI.dropzone(drop, async function(files){
+    UI.dropzone(drop, add);
+
+    async function add(files){
       if(busy) return;
       var imgs = files.filter(IM.isImage);
       if(files.length > imgs.length) UI.toast(U.plural(files.length - imgs.length, 'archivo ignorado', 'archivos ignorados') + ': solo se aceptan imágenes JPG, PNG, WEBP, GIF o BMP.', 'error');
@@ -44,7 +46,55 @@
       drop.classList.remove('is-disabled');
       result.hidden = true;
       render();
-    });
+    }
+
+    // ---------- escanear hojas con la cámara ----------
+    // Cada foto: se buscan las cuatro esquinas de la hoja, se endereza como si se
+    // hubiera escaneado de frente y se limpia (papel blanco, tinta nítida).
+    async function sheetFrom(file, n){
+      var bmp = await IM.load(file);
+      var c = IM.draw(bmp, 0, 3000);
+      if(bmp.close) bmp.close();
+      var q = CR.quad(c), out;
+      if(q) out = CR.warp(c, q, 2200);
+      else{
+        var box = CR.detect(c);
+        out = box ? cut(c, box) : c;
+      }
+      IM.clean(out, 'color');
+      var blob = new Blob([await IM.jpegBytes(out, 0.9)], { type: 'image/jpeg' });
+      return new File([blob], 'hoja-' + n + '.jpg', { type: 'image/jpeg' });
+    }
+
+    function cut(c, b){
+      var o = document.createElement('canvas');
+      o.width = Math.round(b.w); o.height = Math.round(b.h);
+      o.getContext('2d').drawImage(c, b.x, b.y, b.w, b.h, 0, 0, o.width, o.height);
+      return o;
+    }
+
+    var scanQueue = Promise.resolve(), scanned = 0;
+    drop._scan = function(fallback){
+      scanned = 0;
+      F.scanner.open({
+        aspect: 216 / 279, multi: true, title: 'Escanear hojas',
+        onPage: function(file, n){
+          if(!list.length && nameInput.value === 'imagenes') nameInput.value = 'documento-escaneado';
+          // en orden, una tras otra, mientras se sigue escaneando
+          scanQueue = scanQueue.then(async function(){
+            await F.libs.ready();
+            try{ await add([await sheetFrom(file, list.length + 1)]); scanned++; }
+            catch(err){ UI.toast('Hoja ' + n + ': ' + (err && err.message ? err.message : 'no se pudo leer.'), 'error'); }
+          });
+        },
+        onDone: function(n){
+          scanQueue.then(function(){
+            if(n) UI.toast(U.plural(scanned, 'hoja escaneada', 'hojas escaneadas') + '. Revisa el orden y descarga el PDF.');
+          });
+        },
+        onFail: fallback
+      });
+    };
 
     function render(){
       var before = F.motion.capture(grid, '.page');

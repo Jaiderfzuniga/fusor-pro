@@ -9,8 +9,10 @@
   var HOLD = 900;         // ms quieto antes de capturar
   var SMALL = 320;        // px del cuadro que se analiza
 
-  var dlg, video, frame, found, status, ring, btnShot;
+  var dlg, video, frame, found, status, ring, btnShot, btnDone, help;
   var stream = null, timer = null, opts = null, prev = null, stillSince = 0, done = false;
+  // varias hojas: cuántas van, si ya se puede tomar la siguiente y la caja de la última
+  var pages = 0, armed = true, lastBox = null, saving = false;
 
   function $(s){ return dlg.querySelector(s); }
 
@@ -20,20 +22,29 @@
     if(!dlg) return;
     video = $('video'); frame = $('[data-scan-frame]'); found = $('[data-scan-found]');
     status = $('[data-scan-status]'); ring = $('[data-scan-ring]'); btnShot = $('[data-scan-shot]');
-    $('[data-scan-close]').addEventListener('click', function(){ close(); });
-    dlg.addEventListener('cancel', function(e){ e.preventDefault(); close(); });
-    btnShot.addEventListener('click', function(){ capture(); });
+    btnDone = $('[data-scan-done]'); help = $('[data-scan-help]');
+    $('[data-scan-close]').addEventListener('click', function(){ finish(); });
+    btnDone.addEventListener('click', function(){ finish(); });
+    dlg.addEventListener('cancel', function(e){ e.preventDefault(); finish(); });
+    btnShot.addEventListener('click', function(){ lastBox = null; capture(); });
     window.addEventListener('resize', function(){ if(dlg.open) layout(); });
   }
 
   function supported(){ return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia); }
 
   // opts: { aspect, title, onCapture(file), onFail() }
+  // Varias hojas: { multi: true, onPage(file, n), onDone(n) }; la cámara sigue abierta
+  // y la siguiente hoja se toma cuando se cambia la que está delante.
   async function open(o){
     setup();
     if(!dlg || !supported()){ if(o.onFail) o.onFail(); return; }
     opts = o; prev = null; stillSince = 0; done = false;
+    pages = 0; armed = true; lastBox = null; saving = false;
     $('[data-scan-title]').textContent = o.title || 'Escanear documento';
+    btnDone.hidden = !o.multi; paintDone();
+    help.textContent = o.multi
+      ? 'Cada hoja se toma sola cuando está quieta dentro del recuadro; luego pon la siguiente. Toca Listo al terminar.'
+      : 'Se toma sola cuando el documento está quieto dentro del recuadro. También puedes tocar el botón.';
     say('Iniciando la cámara…');
     progress(0);
     found.hidden = true;
@@ -94,6 +105,16 @@
     c.width = Math.round(vw * k); c.height = Math.round(vh * k);
     c.getContext('2d', { willReadFrequently: true }).drawImage(video, 0, 0, c.width, c.height);
     var box = CR.detect(c);
+    // varias hojas: después de cada foto se espera a que cambie la hoja (o se quite)
+    if(opts.multi && !armed){
+      var moved = !box || !lastBox || Math.abs(box.x - lastBox.x) + Math.abs(box.y - lastBox.y) + Math.abs(box.w - lastBox.w) + Math.abs(box.h - lastBox.h) > c.width * 0.12;
+      if(moved) armed = true;
+      else{
+        if(box) showFound(box, c, true); else found.hidden = true;
+        progress(0); say('Hoja ' + pages + ' lista. Pon la siguiente hoja en el recuadro.');
+        return;
+      }
+    }
     var g = guide(), gs = g.v.scale / k; // px de pantalla por px del cuadro analizado
     var gx = g.x / gs, gy = g.y / gs, gw = g.w / gs, gh = g.h / gs;
 
@@ -124,7 +145,7 @@
     var held = stillSince ? now - stillSince : 0;
     progress(ok ? held / HOLD : 0);
     say(hint);
-    if(ok && held >= HOLD) capture();
+    if(ok && held >= HOLD){ lastBox = box; capture(); }
   }
 
   // recuadro sobre lo que se encontró (verde cuando está bien)
@@ -141,7 +162,8 @@
 
   // Foto a resolución completa del cuadro actual.
   async function capture(){
-    if(done || !video.videoWidth) return;
+    if(done || saving || !video.videoWidth) return;
+    if(opts.multi) return capturePage();
     done = true;
     clearInterval(timer); timer = null;
     say('¡Listo!');
@@ -155,6 +177,37 @@
     await U.sleep(U.reducedMotion() ? 0 : 260);
     close();
     if(blob && cb) cb(new File([blob], 'escaneo.jpg', { type: 'image/jpeg' }));
+  }
+
+  // Una hoja más (modo de varias hojas): la cámara sigue encendida.
+  async function capturePage(){
+    saving = true; armed = false; stillSince = 0; prev = null;
+    if(!lastBox){
+      // a mano: se recuerda dónde estaba la hoja para no repetirla sola
+      var vw = video.videoWidth, vh = video.videoHeight, k = SMALL / Math.max(vw, vh);
+      var s = document.createElement('canvas'); s.width = Math.round(vw * k); s.height = Math.round(vh * k);
+      s.getContext('2d', { willReadFrequently: true }).drawImage(video, 0, 0, s.width, s.height);
+      lastBox = CR.detect(s);
+    }
+    dlg.classList.remove('is-flash'); void dlg.offsetWidth; dlg.classList.add('is-flash');
+    var c = document.createElement('canvas');
+    c.width = video.videoWidth; c.height = video.videoHeight;
+    c.getContext('2d').drawImage(video, 0, 0);
+    var blob = await new Promise(function(r){ c.toBlob(r, 'image/jpeg', 0.92); });
+    pages++; paintDone();
+    progress(0); say('Hoja ' + pages + ' lista. Pon la siguiente hoja en el recuadro.');
+    if(blob && opts.onPage) opts.onPage(new File([blob], 'hoja-' + pages + '.jpg', { type: 'image/jpeg' }), pages);
+    saving = false;
+    setTimeout(function(){ if(dlg) dlg.classList.remove('is-flash'); }, 300);
+  }
+
+  function paintDone(){ btnDone.textContent = pages ? 'Listo · ' + (pages === 1 ? '1 hoja' : pages + ' hojas') : 'Listo'; }
+
+  // Cerrar: con varias hojas, avisa cuántas se tomaron.
+  function finish(){
+    var o = opts, n = pages;
+    close();
+    if(o && o.multi && o.onDone) o.onDone(n);
   }
 
   function close(){

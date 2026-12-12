@@ -19,6 +19,20 @@
   background:var(--sheet);color:var(--ink-2);
   transition:background-color .2s var(--ease-out), color .2s, border-color .2s, transform .15s var(--ease-out);
 }
+.install-btn{
+  display:inline-flex;align-items:center;gap:6px;flex-shrink:0;
+  height:38px;padding:0 var(--s-3);margin-left:calc(var(--s-6) * -1 + var(--s-2));
+  border:1px solid var(--rule);border-radius:999px;
+  background:var(--sheet);color:var(--ink);font-weight:700;font-size:var(--fs-sm);
+  box-shadow:0 1px 2px rgba(28,31,43,.06), 0 4px 10px -6px rgba(28,31,43,.16);
+  transition:transform .15s var(--ease-out), border-color .2s;
+}
+.install-btn[hidden]{display:none;}
+/* el botón de tema ya se pega al logo; este va a un paso de él */
+.theme-btn + .install-btn{margin-left:calc(var(--s-6) * -1 + var(--s-2));}
+.install-btn:hover{border-color:var(--ink-3);}
+.install-btn:active{transform:scale(.95);}
+.install-btn .icon{width:16px;height:16px;}
 .theme-btn:hover{color:var(--ink);border-color:var(--ink-3);}
 .theme-btn:active{transform:scale(.92);}
 .theme-btn .icon{grid-area:1 / 1;width:18px;height:18px;transition:opacity .25s var(--ease-out), transform .35s var(--ease-out);}
@@ -98,6 +112,7 @@ html.is-theming *,html.is-theming *::before,html.is-theming *::after{transition:
   :root{--bar-h:auto;}
   .bar{flex-wrap:wrap;height:auto;gap:var(--s-2) var(--s-4);padding:var(--s-3) var(--s-6) var(--s-2);}
   .theme-btn{margin-left:0;}
+  .theme-btn + .install-btn{margin-left:calc(var(--s-4) * -1 + var(--s-2));}
   .tabs{
     order:3;width:100%;margin:0;height:auto;
     display:grid;grid-template-columns:repeat(4, minmax(0,1fr));gap:var(--s-1);
