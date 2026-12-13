@@ -263,8 +263,105 @@
     return { bytes: await out.save(), pages: out.getPageCount() };
   }
 
+  // Arma un PDF con páginas de varios documentos, hojas en blanco y portadas.
+  // sources: { clave: { bytes } }
+  // pages: [{ kind:'pdf', src, index, rotate } | { kind:'blank', rotate } | { kind:'cover', cover:{title, subtitle, author, date}, rotate }]
+  // Las hojas nuevas toman el tamaño de la página de al lado (o carta si no hay).
+  async function assemble(sources, pages){
+    var out = await PDFLib.PDFDocument.create();
+    var loaded = {}, copied = new Array(pages.length), keys = [];
+    pages.forEach(function(p){ if(p.kind === 'pdf' && keys.indexOf(p.src) < 0) keys.push(p.src); });
+    for(var k = 0; k < keys.length; k++){
+      var key = keys[k];
+      loaded[key] = await PDFLib.PDFDocument.load(sources[key].bytes);
+      var at = [], idx = [];
+      pages.forEach(function(p, i){ if(p.kind === 'pdf' && p.src === key){ at.push(i); idx.push(p.index); } });
+      var got = await out.copyPages(loaded[key], idx);
+      got.forEach(function(pg, j){ copied[at[j]] = pg; });
+    }
+    // tamaño visible de cada página copiada, para las hojas nuevas a su lado
+    function viewSize(pg){
+      var s = pg.getSize(), q = (pg.getRotation().angle || 0) % 180 !== 0;
+      return q ? [s.height, s.width] : [s.width, s.height];
+    }
+    var sizes = copied.map(function(pg){ return pg ? viewSize(pg) : null; });
+    var first = sizes.find(Boolean) || [612, 792], last = null;
+    var font = null, bold = null;
+    for(var i = 0; i < pages.length; i++){
+      var p = pages[i], page;
+      if(p.kind === 'pdf'){ page = copied[i]; last = sizes[i]; out.addPage(page); }
+      else {
+        var size = last || first;
+        page = out.addPage([size[0], size[1]]);
+        if(p.kind === 'cover'){
+          if(!font){
+            font = await out.embedFont(PDFLib.StandardFonts.Helvetica);
+            bold = await out.embedFont(PDFLib.StandardFonts.HelveticaBold);
+          }
+          drawCover(page, p.cover || {}, font, bold);
+        }
+      }
+      var extra = p.rotate || 0;
+      if(extra){
+        var angle = ((page.getRotation().angle || 0) + extra) % 360;
+        page.setRotation(PDFLib.degrees((angle + 360) % 360));
+      }
+    }
+    keepForms(out, keys.map(function(key){ return loaded[key]; }));
+    return { bytes: await out.save(), pages: out.getPageCount() };
+  }
+
+  // Las fuentes estándar de PDF no tienen todos los caracteres: se cambian o se quitan.
+  function safe(font, text){
+    var set = font.getCharacterSet();
+    return String(text || '')
+      .replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-')
+      .split('').filter(function(ch){ return ch === ' ' || set.indexOf(ch.codePointAt(0)) >= 0; }).join('')
+      .replace(/\s+/g, ' ').trim();
+  }
+
+  function wrapText(text, font, size, width){
+    var lines = [], line = '';
+    text.split(' ').forEach(function(word){
+      var test = line ? line + ' ' + word : word;
+      if(line && font.widthOfTextAtSize(test, size) > width){ lines.push(line); line = word; }
+      else line = test;
+    });
+    if(line) lines.push(line);
+    return lines;
+  }
+
+  // Portada: título grande centrado, subtítulo debajo y, abajo, nombre y fecha.
+  // Las medidas son proporcionales al ancho, igual que la vista previa (coverLayout).
+  function drawCover(page, c, font, bold){
+    var W = page.getWidth(), H = page.getHeight(), L = coverLayout(W, H);
+    var ink = PDFLib.rgb(0.1, 0.11, 0.15), soft = PDFLib.rgb(0.35, 0.37, 0.42);
+    function block(text, f, size, y, color){
+      var lines = wrapText(safe(f, text), f, size, L.width);
+      lines.forEach(function(line, i){
+        var w = f.widthOfTextAtSize(line, size);
+        page.drawText(line, { x: (W - w) / 2, y: H - (y + size * (1 + i * 1.25)), size: size, font: f, color: color });
+      });
+      return y + lines.length * size * 1.25;
+    }
+    var y = block(c.title, bold, L.title, L.titleY, ink);
+    page.drawRectangle({ x: (W - L.rule) / 2, y: H - (y + L.gap) - 3, width: L.rule, height: 3, color: PDFLib.rgb(0.83, 0.08, 0.23) });
+    if(c.subtitle) block(c.subtitle, font, L.sub, y + L.gap * 2, soft);
+    var by = L.footY;
+    if(c.author) by = block(c.author, bold, L.foot, by, ink);
+    if(c.date) block(c.date, font, L.foot, by + L.foot * 0.3, soft);
+  }
+
+  function coverLayout(W, H){
+    var u = Math.min(W, H * 0.77);
+    return {
+      width: W * 0.78, title: u * 0.07, sub: u * 0.036, foot: u * 0.03,
+      titleY: H * 0.32, gap: u * 0.035, rule: u * 0.12, footY: H * 0.78
+    };
+  }
+
   F.engine = {
-    open: open, merge: merge, build: build,
+    open: open, merge: merge, build: build, assemble: assemble, coverLayout: coverLayout,
     lazyThumb: lazyThumb, rasterize: rasterize, release: release,
     ready: function(){ return pdfjsReady; }
   };

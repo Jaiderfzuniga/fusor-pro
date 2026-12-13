@@ -269,7 +269,7 @@
       <div class="work">
         <div class="work__head">
           <h1 class="work__title" data-text="Organizar páginas">Organizar páginas</h1>
-          <p class="work__lede">Reordena, gira o quita páginas de un PDF antes de guardarlo.</p>
+          <p class="work__lede">Reordena, gira, quita o inserta páginas (en blanco, una portada u hojas de otro PDF) antes de guardarlo.</p>
         </div>
 
         <div class="drop" data-drop="organize" tabindex="0" role="button" aria-label="Elegir un archivo PDF para organizar">
@@ -307,6 +307,20 @@
         <div class="side__row">
           <button class="btn btn--quiet" type="button" data-org-rotall="-90"><svg class="icon"><use href="#i-rotl"/></svg>Girar todas</button>
           <button class="btn btn--quiet" type="button" data-org-reset><svg class="icon"><use href="#i-undo"/></svg>Restablecer</button>
+        </div>
+
+        <div class="org-insert" data-org-insert>
+          <div class="field">
+            <label class="field__label" for="orgAt">Insertar páginas</label>
+            <div class="field__control"><select id="orgAt" data-org-at disabled><option value="0">Al final</option></select></div>
+          </div>
+          <div class="org-insert__btns">
+            <button class="btn btn--quiet" type="button" data-org-add="blank" disabled><svg class="icon"><use href="#i-file"/></svg>Hoja en blanco</button>
+            <button class="btn btn--quiet" type="button" data-org-add="cover" disabled><svg class="icon"><use href="#i-type"/></svg>Portada</button>
+            <button class="btn btn--quiet" type="button" data-org-add="pdf" disabled><svg class="icon"><use href="#i-merge"/></svg>Páginas de otro PDF</button>
+          </div>
+          <input type="file" accept="application/pdf,.pdf" multiple hidden data-org-addfile />
+          <p class="field__help">También puedes arrastrar otro PDF y soltarlo entre las páginas, justo donde va.</p>
         </div>
 
         <div class="field">
@@ -1045,6 +1059,38 @@
         <span class="studio__spacer"></span>
         <button class="btn btn--quiet" type="button" data-tpl-close>Cancelar</button>
         <button class="btn btn--tool" type="submit" data-tpl-go><svg class="icon"><use href="#i-sign"/></svg>Crear y firmar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Organizar: portada nueva -->
+  <dialog class="studio cover" data-org-cover aria-labelledby="coverTitle">
+    <form class="tpl__form" novalidate>
+      <div class="studio__head">
+        <h2 class="studio__title" id="coverTitle">Insertar portada</h2>
+        <button class="icon-btn" type="button" data-org-cover-close aria-label="Cerrar"><svg class="icon"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="field">
+        <label class="field__label" for="coverT">Título</label>
+        <div class="field__control"><input id="coverT" name="title" type="text" maxlength="120" autocomplete="off" placeholder="Ej.: Informe de gestión" /></div>
+      </div>
+      <div class="field">
+        <label class="field__label" for="coverS">Subtítulo <span class="page__was">(opcional)</span></label>
+        <div class="field__control"><input id="coverS" name="subtitle" type="text" maxlength="200" autocomplete="off" /></div>
+      </div>
+      <div class="field">
+        <label class="field__label" for="coverA">Nombre o entidad <span class="page__was">(opcional)</span></label>
+        <div class="field__control"><input id="coverA" name="author" type="text" maxlength="120" autocomplete="off" /></div>
+      </div>
+      <div class="field">
+        <label class="field__label" for="coverD">Fecha <span class="page__was">(opcional)</span></label>
+        <div class="field__control"><input id="coverD" name="date" type="text" maxlength="60" autocomplete="off" /></div>
+      </div>
+      <p class="tpl__error" data-org-cover-error role="alert"></p>
+      <div class="studio__foot">
+        <span class="studio__spacer"></span>
+        <button class="btn btn--quiet" type="button" data-org-cover-close>Cancelar</button>
+        <button class="btn btn--tool" type="submit"><svg class="icon"><use href="#i-plus"/></svg>Insertar portada</button>
       </div>
     </form>
   </dialog>

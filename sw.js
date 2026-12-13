@@ -2,7 +2,7 @@
    abre. Con internet siempre pide la versión nueva (así nunca queda vieja) y la
    guarda; sin internet, o si la red tarda, usa la guardada. Al cambiar la lista
    de archivos, sube VERSION. */
-var VERSION = 'fusor-v5';
+var VERSION = 'fusor-v6';
 var FILES = [
     './',
     'index.html',
