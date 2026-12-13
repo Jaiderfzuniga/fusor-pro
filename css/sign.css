@@ -384,3 +384,8 @@ body.is-placing,body.is-placing *{cursor:grabbing !important;}
   font:500 var(--fs) Archivo, system-ui, sans-serif;line-height:1.25;color:#1c1f2b;
   outline:none;
 }
+
+/* borrar todas las firmas: discreto; al primer toque pide confirmación en rojo */
+.sigs__clear{align-self:flex-start;max-width:100%;margin-top:var(--s-1);color:var(--ink-3);white-space:normal;text-align:left;}
+.sigs__clear[hidden]{display:none;}
+.sigs__clear.is-armed,.sigs__clear.is-armed:hover:not(:disabled){color:#fff;background:var(--danger);box-shadow:0 0 0 1px var(--danger);}

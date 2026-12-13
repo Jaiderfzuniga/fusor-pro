@@ -554,6 +554,8 @@
     function renderLibrary(list){
       libEl.innerHTML = '';
       libEmpty.hidden = list.length > 0;
+      clearBtn.hidden = !list.length;
+      resetClear();
       list.forEach(function(s){
         var li = document.createElement('li');
         li.className = 'sig';
@@ -568,6 +570,26 @@
         libEl.appendChild(li);
       });
     }
+    // Borrar todas: pide un segundo toque para no borrarlas por error.
+    // Útil en un computador compartido: no quedan firmas guardadas en el navegador.
+    var clearBtn = $('[data-sign-clear]'), clearLabel = $('[data-sign-clear-label]'), clearT = 0;
+    function resetClear(){
+      clearTimeout(clearT);
+      clearBtn.classList.remove('is-armed');
+      clearLabel.textContent = 'Borrar todas mis firmas';
+    }
+    clearBtn.addEventListener('click', function(){
+      if(!clearBtn.classList.contains('is-armed')){
+        var n = SIG.library.list().length;
+        clearBtn.classList.add('is-armed');
+        clearLabel.textContent = 'Toca otra vez para borrar ' + (n === 1 ? 'la firma' : 'las ' + n + ' firmas');
+        clearT = setTimeout(resetClear, 5000);
+        return;
+      }
+      var gone = SIG.library.clear();
+      UI.toast(gone === 1 ? 'Se borró tu firma de este navegador.' : 'Se borraron tus ' + gone + ' firmas de este navegador.');
+    });
+
     SIG.library.onChange(renderLibrary);
     renderLibrary(SIG.library.list());
 

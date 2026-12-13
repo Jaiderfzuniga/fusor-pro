@@ -48,6 +48,14 @@
       items = items.filter(function(s){ return s.id !== id; });
       persist(); emit();
     },
+    // todas: las guardadas en el navegador y las de esta visita
+    clear: function(){
+      var n = items.length;
+      items = [];
+      try{ window.localStorage.removeItem(KEY); }catch(e){}
+      emit();
+      return n;
+    },
     onChange: function(fn){ listeners.push(fn); }
   };
   load();
