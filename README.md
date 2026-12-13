@@ -8,7 +8,7 @@ Herramienta web para trabajar con PDF directamente en el navegador. Ningún arch
 |---|---|
 | **Unir** | Junta varios PDF en uno. Reordena arrastrando o con las flechas, ordena por nombre y elige el nombre final. |
 | **Dividir** | Extrae páginas por selección o por rangos (`1-3, 5, 8-`), crea un PDF por página o corta el documento cada N páginas. |
-| **Organizar** | Miniaturas de cada página para reordenar, girar o quitar páginas. Las páginas quitadas quedan marcadas y se pueden recuperar hasta guardar. |
+| **Organizar** | Miniaturas de cada página para reordenar, girar o quitar páginas, e insertar en el punto exacto una hoja en blanco, una portada (título, subtítulo, nombre y fecha) o páginas de otro PDF (también soltándolo entre las páginas). Las páginas quitadas quedan marcadas y se pueden recuperar hasta guardar. |
 | **Firmar** | Acepta PDF, Word (.docx), imágenes (JPG, PNG, WEBP, GIF, BMP) y texto (.txt, .md, .csv). Crea tu firma dibujándola, escribiéndola o subiendo una foto; o sácala de una foto de tu firma en papel; arrástrala a la página, muévela, cambia su tamaño, duplícala o cópiala en las páginas que elijas. También agrega texto y la fecha. Descarga en PDF, Word, PNG o JPG. |
 
 | **Comprimir** | Reduce el peso de un PDF. *Recomendada* y *Fuerte* convierten cada página en imagen (mucho menos peso, el texto deja de ser seleccionable); *Ligera* conserva todo. Opción en blanco y negro. Nunca entrega un archivo más pesado que el original. |
