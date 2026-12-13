@@ -19,4 +19,4 @@ http.createServer(function(req, res){
     res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
     res.end(data);
   });
-}).listen(PORT, '127.0.0.1', function(){ console.log('FUSOR en http://127.0.0.1:' + PORT); });
+}).listen(PORT, '127.0.0.1', function(){ console.log('FUNSOR PRO en http://127.0.0.1:' + PORT); });

@@ -12,7 +12,7 @@ Público general: estudiantes, personas de oficina y cualquiera que necesita res
 
 ## Product Purpose
 
-FUSOR es una herramienta web para trabajar con PDF directamente en el navegador. El éxito es que la persona termine su tarea en menos de un minuto y descargue el resultado sin dudas.
+FUNSOR PRO es una herramienta web para trabajar con PDF directamente en el navegador. El éxito es que la persona termine su tarea en menos de un minuto y descargue el resultado sin dudas.
 
 ## Positioning
 
@@ -27,7 +27,7 @@ Todo el procesamiento ocurre localmente en el navegador: ningún archivo se sube
 
 ## Brand Commitments
 
-- Nombre: FUSOR.
+- Nombre: FUNSOR PRO (antes FUSOR). El repositorio sigue siendo `fusor-pro`.
 - Mensaje de privacidad ("tus archivos nunca salen de tu equipo") se mantiene.
 
 ## Evidence on Hand

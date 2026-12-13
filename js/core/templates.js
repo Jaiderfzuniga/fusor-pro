@@ -201,7 +201,7 @@
       if(b.style === 'title') y -= 10;
     });
     pdf.setTitle(blocks.filter(Boolean)[0].t || 'Documento');
-    pdf.setCreator('FUSOR');
+    pdf.setCreator('FUNSOR PRO');
     return { bytes: await pdf.save(), sig: sig };
   }
 

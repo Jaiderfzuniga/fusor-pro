@@ -1,5 +1,5 @@
 // Convierte pdf.js (build «legacy», módulos ES .mjs) en scripts clásicos .js.
-// Así FUSOR funciona también al abrir index.html con doble clic (file://):
+// Así FUNSOR PRO funciona también al abrir index.html con doble clic (file://):
 // Chrome bloquea los módulos ES y los workers desde archivos locales, pero no
 // los scripts clásicos.
 //

@@ -1,6 +1,6 @@
 /* App instalable y sin internet: registra sw.js (solo publicada o con un
    servidor; con doble clic, file://, el navegador no lo permite) y muestra el
-   botón «Instalar» cuando el navegador ofrece instalar FUSOR. */
+   botón «Instalar» cuando el navegador ofrece instalar FUNSOR PRO. */
 (function(F){
   "use strict";
   if(!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
@@ -22,6 +22,6 @@
   });
   window.addEventListener('appinstalled', function(){
     if(btn) btn.hidden = true;
-    F.ui.toast('FUSOR quedó instalado: ábrelo desde su ícono, también sin internet.');
+    F.ui.toast('FUNSOR PRO quedó instalado: ábrelo desde su ícono, también sin internet.');
   });
 })(window.Fusor);

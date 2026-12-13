@@ -1,4 +1,4 @@
-// Pruebas automáticas de FUSOR (Playwright). Ver tests/LEEME.md.
+// Pruebas automáticas de FUNSOR PRO (Playwright). Ver tests/LEEME.md.
 const { defineConfig, devices } = require('@playwright/test');
 
 const PORT = 4173;

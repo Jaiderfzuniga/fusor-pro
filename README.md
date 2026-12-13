@@ -1,4 +1,4 @@
-# FUSOR — Herramientas PDF en tu navegador
+# FUNSOR PRO — Herramientas PDF en tu navegador
 
 Herramienta web para trabajar con PDF directamente en el navegador. Ningún archivo se sube a un servidor.
 
@@ -20,7 +20,7 @@ En el celular, Firmar, Imágenes a PDF y Foto 3×4 muestran además un botón op
 
 **Imágenes a PDF** tiene además **«Escanear hojas con la cámara»**: la cámara queda abierta y cada hoja se toma sola cuando está quieta dentro del recuadro. Se buscan sus cuatro esquinas, se endereza como si se hubiera escaneado de frente (aunque la foto salga torcida o en ángulo) y se limpia. La misma hoja no se toma dos veces: hay que cambiarla o tocar el botón. Al tocar «Listo», las hojas quedan en la lista para ordenarlas y descargar el PDF.
 
-**Instalable y sin internet:** publicada (no con doble clic), FUSOR se puede instalar como app desde el navegador (botón «Instalar» o el menú del navegador) y funciona sin conexión. `sw.js` guarda la página y todo lo que usa la primera vez que se abre. Con internet siempre pide la versión nueva, así que las actualizaciones llegan solas. Si se agrega o quita un archivo de la página, hay que añadirlo a la lista de `sw.js` y subir `VERSION`; una prueba automática avisa si falta alguno.
+**Instalable y sin internet:** publicada (no con doble clic), FUNSOR PRO se puede instalar como app desde el navegador (botón «Instalar» o el menú del navegador) y funciona sin conexión. `sw.js` guarda la página y todo lo que usa la primera vez que se abre. Con internet siempre pide la versión nueva, así que las actualizaciones llegan solas. Si se agrega o quita un archivo de la página, hay que añadirlo a la lista de `sw.js` y subir `VERSION`; una prueba automática avisa si falta alguno.
 
 Cada herramienta tiene su propia URL: `#unir`, `#dividir`, `#organizar`, `#firmar`, `#comprimir`, `#imagenes`, `#ampliar`, `#foto`.
 
@@ -116,7 +116,7 @@ Antes de publicar un cambio, `npm test` abre la página en un navegador y prueba
 - **Netlify:** arrastra la carpeta a [app.netlify.com/drop](https://app.netlify.com/drop) (sin `node_modules`, que solo sirve para las pruebas).
 - **Vercel:** importa el repositorio; `.vercelignore` deja fuera las pruebas.
 
-En Netlify, Cloudflare Pages y Vercel se aplican además las cabeceras de seguridad de `_headers` / `vercel.json`: la misma política de contenido (CSP) de `index.html` más `frame-ancestors 'none'` (nadie puede meter FUSOR dentro de otra página), `nosniff`, sin referer, cámara solo para el propio sitio y caché de 30 días para librerías y tipografías. GitHub Pages no permite cabeceras propias; ahí rige solo la CSP de `index.html`.
+En Netlify, Cloudflare Pages y Vercel se aplican además las cabeceras de seguridad de `_headers` / `vercel.json`: la misma política de contenido (CSP) de `index.html` más `frame-ancestors 'none'` (nadie puede meter FUNSOR PRO dentro de otra página), `nosniff`, sin referer, cámara solo para el propio sitio y caché de 30 días para librerías y tipografías. GitHub Pages no permite cabeceras propias; ahí rige solo la CSP de `index.html`.
 
 ## Notas técnicas
 

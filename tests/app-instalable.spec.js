@@ -1,4 +1,4 @@
-// FUSOR instalable y sin internet: manifiesto, íconos y service worker (sw.js).
+// FUNSOR PRO instalable y sin internet: manifiesto, íconos y service worker (sw.js).
 const { test, expect } = require('@playwright/test');
 const fs = require('fs'), path = require('path');
 const { abrir, pdf, archivo } = require('./ayudas');
@@ -37,7 +37,7 @@ test('el manifiesto permite instalarla', async ({ page }) => {
   await abrir(page, 'unir');
   const href = await page.locator('link[rel=manifest]').getAttribute('href');
   const m = await (await page.request.get(href)).json();
-  expect(m.short_name).toBe('FUSOR');
+  expect(m.short_name).toBe('FUNSOR PRO');
   expect(m.display).toBe('standalone');
   for(const i of m.icons) expect((await page.request.get(i.src)).status(), i.src).toBe(200);
   expect(m.icons.some(i => i.sizes === '512x512' && i.purpose === 'maskable')).toBe(true);

@@ -1,8 +1,8 @@
-/* FUSOR sin internet: guarda la página y todo lo que usa la primera vez que se
+/* FUNSOR PRO sin internet: guarda la página y todo lo que usa la primera vez que se
    abre. Con internet siempre pide la versión nueva (así nunca queda vieja) y la
    guarda; sin internet, o si la red tarda, usa la guardada. Al cambiar la lista
    de archivos, sube VERSION. */
-var VERSION = 'fusor-v2';
+var VERSION = 'fusor-v3';
 var FILES = [
     './',
     'index.html',
