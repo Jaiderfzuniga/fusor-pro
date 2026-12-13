@@ -456,3 +456,31 @@ test('nada sale del equipo: todas las peticiones son al propio sitio', async ({ 
   expect(fuera).toEqual([]);
   expect(errores).toEqual([]);
 });
+
+test('borrar todas mis firmas: pide confirmación y no deja nada en el navegador', async ({ page }) => {
+  const errores = await abrir(page, 'firmar');
+  await expect(page.locator('[data-sign-clear]')).toBeHidden();         // sin firmas no aparece
+  for(const n of ['Ana Ruiz', 'A. R.']){
+    await page.click('[data-sign-create]'); await page.click('#studioTabType');
+    await page.fill('#studioText', n); await page.click('[data-studio-use]');
+  }
+  await expect(page.locator('.sig')).toHaveCount(2);
+  await page.reload();
+  await expect(page.locator('.sig')).toHaveCount(2);                    // quedaron guardadas
+  const boton = page.locator('[data-sign-clear]');
+  await expect(boton).toBeVisible();
+
+  // primer toque: solo pide confirmación
+  await boton.click();
+  await expect(boton).toContainText('Toca otra vez para borrar las 2 firmas');
+  await expect(page.locator('.sig')).toHaveCount(2);
+  // segundo toque: se borran
+  await boton.click();
+  await expect(page.locator('.sig')).toHaveCount(0);
+  await expect(boton).toBeHidden();
+  await expect(page.locator('.toast')).toContainText('Se borraron tus 2 firmas');
+  expect(await page.evaluate(() => localStorage.getItem('fusor:firmas'))).toBeNull();
+  await page.reload();
+  await expect(page.locator('.sig')).toHaveCount(0);
+  expect(errores).toEqual([]);
+});
