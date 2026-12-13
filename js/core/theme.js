@@ -42,4 +42,28 @@
       setTimeout(function(){ root.classList.remove('is-theming'); }, 400);
     });
   });
+
+  // ---------- letra grande y alto contraste ----------
+  var READ = 'fusor:lectura';
+  function reading(){ try{ return localStorage.getItem(READ) === 'grande'; }catch(e){ return false; } }
+  function applyReading(on){
+    if(on) root.dataset.lectura = 'grande'; else delete root.dataset.lectura;
+    var btn = document.querySelector('[data-reading-toggle]');
+    if(btn){
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.title = on ? 'Volver a la letra normal' : 'Letra grande y alto contraste';
+    }
+  }
+  applyReading(reading());
+  document.addEventListener('DOMContentLoaded', function(){
+    var btn = document.querySelector('[data-reading-toggle]');
+    if(!btn) return;
+    applyReading(reading());
+    btn.addEventListener('click', function(){
+      var on = root.dataset.lectura !== 'grande';
+      try{ if(on) localStorage.setItem(READ, 'grande'); else localStorage.removeItem(READ); }catch(e){}
+      applyReading(on);
+      window.dispatchEvent(new Event('resize')); // la tinta de la pestaña activa se acomoda al nuevo tamaño
+    });
+  });
 })();

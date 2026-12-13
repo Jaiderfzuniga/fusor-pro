@@ -84,6 +84,15 @@
   window.addEventListener('hashchange', fromHash);
   fromHash();
 
+  // Ir a una herramienta desde otro módulo (archivos pegados o soltados en cualquier parte).
+  F.app = {
+    go: function(hash){
+      var t = byHash[hash]; if(!t) return;
+      if(location.hash !== '#' + hash) history.replaceState(null, '', '#' + hash);
+      select(t);
+    }
+  };
+
   // Año del pie de página, siempre el actual.
   var year = document.querySelector('[data-year]');
   if(year) year.textContent = new Date().getFullYear();

@@ -122,3 +122,22 @@ body[data-tool="photo"]{
 [data-theme="dark"] body[data-tool="images"]{ --tool:#4c7d12; --tool-text:#a6d470; --tool-wash:rgba(76,125,18,.25); }
 [data-theme="dark"] body[data-tool="idcard"]{ --tool-text:#4fcbd1; --tool-wash:rgba(0,131,138,.22); }
 [data-theme="dark"] body[data-tool="photo"]{ --tool-on:#14161f; --tool-text:#ff8a97; --tool-wash:rgba(241,80,96,.18); }
+
+/* ---------- letra grande y alto contraste (botón «Aa»; theme.js pone data-lectura) ----------
+   Todo el texto crece un 20 % y los grises pasan a tinta casi negra (o casi
+   blanca en modo oscuro); bordes y foco más marcados. */
+:root[data-lectura="grande"]{
+  font-size:120%;
+  --ink-2:#1c1f2b;
+  --ink-3:#363a49;
+  --rule:#8d93a3;
+  --rule-strong:#555a6b;
+}
+:root[data-theme="dark"][data-lectura="grande"]{
+  --ink-2:#f4f5f8;
+  --ink-3:#d3d6df;
+  --rule:#5b6178;
+  --rule-strong:#9ba1b6;
+}
+:root[data-lectura="grande"] :focus-visible{outline-width:3px;outline-offset:3px;}
+:root[data-lectura="grande"] .link,:root[data-lectura="grande"] a{text-decoration-thickness:2px;}
