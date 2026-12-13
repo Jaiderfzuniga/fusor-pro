@@ -3,7 +3,7 @@
    espera con F.libs.ready() a que estén (normalmente ya llegaron). */
 (function(F){
   "use strict";
-  var LIST = ['js/vendor/pdf-lib.min.js', 'js/vendor/fflate.min.js', 'js/vendor/pdfjs/pdf.min.js', 'js/core/pdfjs-loader.js'];
+  var LIST = ['js/vendor/pdf-lib.min.js', 'js/vendor/fflate.min.js', 'js/vendor/qrcode.js', 'js/vendor/pdfjs/pdf.min.js', 'js/core/pdfjs-loader.js'];
   var done = null;
 
   function load(){

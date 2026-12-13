@@ -2,7 +2,7 @@
    abre. Con internet siempre pide la versión nueva (así nunca queda vieja) y la
    guarda; sin internet, o si la red tarda, usa la guardada. Al cambiar la lista
    de archivos, sube VERSION. */
-var VERSION = 'fusor-v4';
+var VERSION = 'fusor-v5';
 var FILES = [
     './',
     'index.html',
@@ -47,6 +47,7 @@ var FILES = [
     'js/tools/split.js',
     'js/vendor/fflate.min.js',
     'js/vendor/pdf-lib.min.js',
+    'js/vendor/qrcode.js',
     'js/vendor/pdfjs/pdf.min.js',
     'js/vendor/pdfjs/pdf.worker.min.js',
     'icons/apple-touch-icon.png',

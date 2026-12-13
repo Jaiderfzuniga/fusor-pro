@@ -413,6 +413,27 @@
         </div>
 
         <div class="field">
+          <p class="field__label" id="annotLabel">Anotar</p>
+          <div class="annot" role="group" aria-labelledby="annotLabel">
+            <button class="btn btn--quiet annot__btn" type="button" data-annot="highlight" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="9" width="18" height="7" rx="1" fill="#ffd400" stroke="none"/><path d="M3 19h18"/></svg>Resaltar</button>
+            <button class="btn btn--quiet annot__btn" type="button" data-annot="arrow" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5"/><path d="M10 5h9v9"/></svg>Flecha</button>
+            <button class="btn btn--quiet annot__btn" type="button" data-annot="circle" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="7"/></svg>Círculo</button>
+            <button class="btn btn--quiet annot__btn" type="button" data-annot="note" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v11l-5 5H5z"/><path d="M14 20v-5h5"/></svg>Nota</button>
+          </div>
+          <p class="field__help" data-annot-help>Elige una y arrastra sobre la página. Esc o el mismo botón para terminar.</p>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="signQr">Código QR</label>
+          <div class="field__control">
+            <input id="signQr" type="text" maxlength="600" placeholder="Enlace, teléfono o texto" autocomplete="off" />
+          </div>
+          <div class="side__row">
+            <button class="btn btn--quiet" type="button" data-sign-add-qr><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg>Agregar código QR</button>
+          </div>
+        </div>
+
+        <div class="field">
           <label class="field__label" for="signInitials">Sellos e iniciales</label>
           <div class="side__row">
             <button class="btn btn--quiet btn--stamp" type="button" data-sign-stamp="check" aria-label="Agregar marca de verificación"><svg class="icon"><use href="#i-check"/></svg></button>

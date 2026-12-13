@@ -78,6 +78,7 @@
       doc = null; items = []; selectedId = null; pagesEl.innerHTML = ''; hideResult();
       form = []; past = []; future = []; clip = null; sigHint = null; renderForm();
       if(blanksOn) setBlanks(false);
+      if(annot) setAnnot(null);
     }
     $('[data-sign-close]').addEventListener('click', function(){ if(!busy){ close(); update(); drop.focus(); } });
 
@@ -139,7 +140,7 @@
 
     function nodeOf(id){ return pagesEl.querySelector('.placed[data-id="' + id + '"]'); }
 
-    var KINDS = { sig: 'Firma', date: 'Fecha', text: 'Texto', stamp: 'Sello', initials: 'Iniciales' };
+    var KINDS = { sig: 'Firma', date: 'Fecha', text: 'Texto', stamp: 'Sello', initials: 'Iniciales', mark: 'Marca', note: 'Nota', qr: 'Código QR' };
     function describe(it){ return (KINDS[it.kind] || 'Texto') + (it.label ? ' «' + it.label + '»' : '') + ', página ' + (it.page + 1); }
 
     function place(it){
@@ -236,8 +237,8 @@
       var ratio = img.h / img.w;
       var pr = doc.ratios[page] || 0.7071;
       // tamaño inicial: firmas de ~30 % del ancho, sellos pequeños, textos según su largo; nunca muy altas
-      var w = kind === 'sig' ? 0.3 : kind === 'stamp' ? 0.045 : Math.min(0.5, 0.035 * img.w / img.h);
-      var maxH = kind === 'sig' ? 0.12 : kind === 'stamp' ? 0.05 : kind === 'initials' ? 0.05 : 0.04;
+      var w = kind === 'sig' ? 0.3 : kind === 'stamp' ? 0.045 : kind === 'qr' ? 0.16 : Math.min(0.5, 0.035 * img.w / img.h);
+      var maxH = kind === 'sig' ? 0.12 : kind === 'stamp' ? 0.05 : kind === 'initials' ? 0.05 : kind === 'qr' ? 0.25 : 0.04;
       if(w * ratio * pr > maxH) w = maxH / (ratio * pr);
       var it = { id: U.uid(), page: page, w: w, src: img.src, ratio: ratio, kind: kind, label: label || '' };
       var h = heightOf(it);
@@ -870,6 +871,168 @@
       var el = nodeOf(it.id); if(el) F.motion.write(el);
       markCurrent(); update();
     }
+
+    // ---------- anotar: resaltar, flecha, círculo y nota ----------
+    // Se dibuja arrastrando sobre la página; cada marca es un elemento más
+    // (se mueve, se borra, se deshace) y va dentro del PDF como imagen.
+    var annot = null, annotBtns = root.querySelectorAll('[data-annot]');
+    var RED = '#d4143a', HL = 'rgba(255, 212, 0, 0.42)', NOTE_BG = '#fff3a6', K = 3; // K: px de la imagen por px de pantalla
+
+    function setAnnot(mode){
+      annot = mode && mode !== annot ? mode : null;
+      annotBtns.forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.annot === annot ? 'true' : 'false'); });
+      pagesEl.classList.toggle('is-annotating', !!annot);
+      if(annot && blanksOn) setBlanks(false);
+    }
+    annotBtns.forEach(function(b){
+      b.addEventListener('click', function(){
+        if(!doc){ UI.toast('Primero sube el documento que quieres anotar.', 'error'); return; }
+        setAnnot(b.dataset.annot);
+      });
+    });
+    document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && annot && !document.querySelector('dialog[open]') && !e.target.closest('.note-input')) setAnnot(null); });
+
+    // la marca como imagen del tamaño del recuadro (px de pantalla × K)
+    function markImage(kind, wpx, hpx, from, to){
+      var c = document.createElement('canvas'), W = Math.max(4, Math.round(wpx * K)), H = Math.max(4, Math.round(hpx * K));
+      c.width = W; c.height = H;
+      var x = c.getContext('2d'), lw = 3 * K;
+      x.lineCap = 'round'; x.lineJoin = 'round';
+      if(kind === 'highlight'){ x.fillStyle = HL; x.fillRect(0, 0, W, H); }
+      else if(kind === 'circle'){
+        x.strokeStyle = RED; x.lineWidth = lw;
+        x.beginPath(); x.ellipse(W / 2, H / 2, Math.max(1, W / 2 - lw), Math.max(1, H / 2 - lw), 0, 0, Math.PI * 2); x.stroke();
+      }else if(kind === 'arrow'){
+        var ax = from[0] * K, ay = from[1] * K, bx = to[0] * K, by = to[1] * K, ang = Math.atan2(by - ay, bx - ax), head = 14 * K;
+        x.strokeStyle = RED; x.fillStyle = RED; x.lineWidth = lw;
+        x.beginPath(); x.moveTo(ax, ay); x.lineTo(bx - Math.cos(ang) * head * 0.6, by - Math.sin(ang) * head * 0.6); x.stroke();
+        x.beginPath(); x.moveTo(bx, by);
+        x.lineTo(bx - Math.cos(ang - 0.45) * head, by - Math.sin(ang - 0.45) * head);
+        x.lineTo(bx - Math.cos(ang + 0.45) * head, by - Math.sin(ang + 0.45) * head);
+        x.closePath(); x.fill();
+      }
+      return { src: c.toDataURL('image/png'), w: W, h: H };
+    }
+
+    // la nota: papel amarillo con el texto en varias líneas
+    function noteImage(text, wpx){
+      var fs = 14 * K, pad = 10 * K, W = Math.round(Math.max(120, wpx) * K), lines = [], line = '';
+      var c = document.createElement('canvas'), x = c.getContext('2d');
+      x.font = '500 ' + fs + 'px Archivo, system-ui, sans-serif';
+      text.split(/\n/).forEach(function(par){
+        line = '';
+        par.split(/\s+/).forEach(function(word){
+          var t = line ? line + ' ' + word : word;
+          if(x.measureText(t).width > W - pad * 2 && line){ lines.push(line); line = word; } else line = t;
+        });
+        lines.push(line);
+      });
+      c.width = W; c.height = Math.round(pad * 2 + lines.length * fs * 1.3);
+      x.fillStyle = NOTE_BG; x.fillRect(0, 0, c.width, c.height);
+      x.fillStyle = '#e0c200'; x.fillRect(0, 0, c.width, 3 * K);
+      x.font = '500 ' + fs + 'px Archivo, system-ui, sans-serif'; x.fillStyle = '#1c1f2b'; x.textBaseline = 'top';
+      lines.forEach(function(l, i){ x.fillText(l, pad, pad + i * fs * 1.3); });
+      return { src: c.toDataURL('image/png'), w: c.width, h: c.height };
+    }
+
+    function putMark(img, kind, label, page, fx, fy, fw){
+      var it = { id: U.uid(), page: page, src: img.src, ratio: img.h / img.w, kind: kind, label: label || '', w: fw, x: fx, y: fy };
+      clamp(it);
+      remember();
+      items.push(it); hideResult(); place(it);
+      var el = nodeOf(it.id); if(el) F.motion.write(el);
+      markCurrent(); update();
+      return it;
+    }
+
+    pagesEl.addEventListener('pointerdown', function(e){
+      if(!annot || !doc || e.button > 0) return;
+      if(e.target.closest('.blank, button, input, textarea')) return;
+      var sheet = e.target.closest('.sign-page__sheet'); if(!sheet) return;
+      e.preventDefault();
+      var page = +sheet.parentNode.dataset.index, r = sheet.getBoundingClientRect();
+      var sx = e.clientX - r.left, sy = e.clientY - r.top, ex = sx, ey = sy;
+      var ghost = document.createElement('div');
+      ghost.className = 'annot-ghost annot-ghost--' + annot;
+      sheet.appendChild(ghost);
+      function paint(){
+        if(annot === 'arrow'){
+          var len = Math.hypot(ex - sx, ey - sy), ang = Math.atan2(ey - sy, ex - sx) * 180 / Math.PI;
+          ghost.style.setProperty('--gx', sx + 'px'); ghost.style.setProperty('--gy', sy + 'px');
+          ghost.style.setProperty('--gw', len + 'px'); ghost.style.setProperty('--ga', ang + 'deg');
+        }else{
+          ghost.style.setProperty('--gx', Math.min(sx, ex) + 'px'); ghost.style.setProperty('--gy', Math.min(sy, ey) + 'px');
+          ghost.style.setProperty('--gw', Math.abs(ex - sx) + 'px'); ghost.style.setProperty('--gh', Math.abs(ey - sy) + 'px');
+        }
+      }
+      paint();
+      sheet.setPointerCapture(e.pointerId);
+      function move(ev){ ex = Math.max(0, Math.min(r.width, ev.clientX - r.left)); ey = Math.max(0, Math.min(r.height, ev.clientY - r.top)); paint(); }
+      function up(){
+        sheet.removeEventListener('pointermove', move); sheet.removeEventListener('pointerup', up); sheet.removeEventListener('pointercancel', up);
+        ghost.remove();
+        var kind = annot, dx = Math.abs(ex - sx), dy = Math.abs(ey - sy);
+        if(kind === 'note'){ askNote(sheet, page, r, Math.min(sx, ex), Math.min(sy, ey), dx > 60 ? dx : r.width * 0.3); return; }
+        if(kind === 'arrow'){
+          if(Math.hypot(dx, dy) < 12) return;
+          var pad = 16, bx = Math.min(sx, ex) - pad, by = Math.min(sy, ey) - pad, bw = dx + pad * 2, bh = dy + pad * 2;
+          var img = markImage('arrow', bw, bh, [sx - bx, sy - by], [ex - bx, ey - by]);
+          putMark(img, 'mark', 'flecha', page, bx / r.width, by / r.height, bw / r.width);
+          return;
+        }
+        if(dx < 6 || dy < 6) return;
+        var im = markImage(kind, dx, dy);
+        putMark(im, 'mark', kind === 'highlight' ? 'resaltado' : 'círculo', page, Math.min(sx, ex) / r.width, Math.min(sy, ey) / r.height, dx / r.width);
+      }
+      sheet.addEventListener('pointermove', move); sheet.addEventListener('pointerup', up); sheet.addEventListener('pointercancel', up);
+    });
+
+    // nota: un cuadro para escribir donde se tocó; Intro con Mayús hace otra línea
+    function askNote(sheet, page, r, x, y, wpx){
+      var box = document.createElement('textarea');
+      box.className = 'note-input'; box.rows = 2; box.maxLength = 500;
+      box.setAttribute('aria-label', 'Texto de la nota');
+      box.style.setProperty('--nx', x + 'px'); box.style.setProperty('--ny', y + 'px'); box.style.setProperty('--nw', wpx + 'px');
+      sheet.appendChild(box);
+      box.focus();
+      var done = false;
+      function finish(save){
+        if(done) return; done = true;
+        var text = box.value.trim(); box.remove();
+        if(!save || !text) return;
+        var img = noteImage(text, wpx);
+        putMark(img, 'note', text.slice(0, 40), page, x / r.width, y / r.height, wpx / r.width);
+      }
+      box.addEventListener('keydown', function(ev){
+        if(ev.key === 'Enter' && !ev.shiftKey){ ev.preventDefault(); finish(true); }
+        else if(ev.key === 'Escape'){ ev.preventDefault(); finish(false); }
+      });
+      box.addEventListener('blur', function(){ finish(true); });
+    }
+
+    // ---------- código QR ----------
+    var qrInput = $('#signQr');
+    function qrImage(text){
+      var lib = window.qrcode;
+      if(!lib) throw new Error('aún se está preparando; intenta de nuevo en un momento');
+      lib.stringToBytes = lib.stringToBytesFuncs['UTF-8']; // tildes y ñ
+      var q = lib(0, 'M'); q.addData(text, 'Byte'); q.make();
+      var n = q.getModuleCount(), cell = 10, quiet = 4, size = (n + quiet * 2) * cell;
+      var c = document.createElement('canvas'); c.width = c.height = size;
+      var x = c.getContext('2d');
+      x.fillStyle = '#ffffff'; x.fillRect(0, 0, size, size);
+      x.fillStyle = '#000000';
+      for(var r = 0; r < n; r++) for(var col = 0; col < n; col++) if(q.isDark(r, col)) x.fillRect((col + quiet) * cell, (r + quiet) * cell, cell, cell);
+      return { src: c.toDataURL('image/png'), w: size, h: size };
+    }
+    function addQr(){
+      var text = qrInput.value.trim();
+      if(!text){ qrInput.focus(); UI.toast('Escribe el enlace, teléfono o texto del código QR.', 'error'); return; }
+      try{ addToCurrent(qrImage(text), 'qr', text.slice(0, 60)); }
+      catch(err){ UI.toast('No se pudo crear el código QR: ' + (err && err.message ? err.message : 'texto demasiado largo') + '.', 'error'); }
+    }
+    $('[data-sign-add-qr]').addEventListener('click', addQr);
+    qrInput.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); addQr(); } });
 
     // ---------- sellos e iniciales ----------
     // ✓ y ✗ se dibujan como trazos (no dependen de ninguna fuente).

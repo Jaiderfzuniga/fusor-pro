@@ -389,3 +389,22 @@ body.is-placing,body.is-placing *{cursor:grabbing !important;}
 .sigs__clear{align-self:flex-start;max-width:100%;margin-top:var(--s-1);color:var(--ink-3);white-space:normal;text-align:left;}
 .sigs__clear[hidden]{display:none;}
 .sigs__clear.is-armed,.sigs__clear.is-armed:hover:not(:disabled){color:#fff;background:var(--danger);box-shadow:0 0 0 1px var(--danger);}
+
+/* ---------- anotar ---------- */
+.annot{display:grid;grid-template-columns:repeat(2, minmax(0,1fr));gap:var(--s-2);}
+.annot__btn{justify-content:flex-start;}
+.annot__btn[aria-pressed="true"],.annot__btn[aria-pressed="true"]:hover:not(:disabled){background:var(--ink);color:var(--paper);box-shadow:0 0 0 1px var(--ink);}
+.sign-pages.is-annotating .sign-page__sheet{cursor:crosshair;touch-action:none;}
+.annot-ghost{position:absolute;z-index:4;pointer-events:none;left:var(--gx);top:var(--gy);width:var(--gw);height:var(--gh);}
+.annot-ghost--highlight{background:rgba(255,212,0,.42);}
+.annot-ghost--circle{border:3px solid #d4143a;border-radius:50%;}
+.annot-ghost--note{border:2px dashed #e0c200;background:rgba(255,243,166,.5);}
+.annot-ghost--arrow{height:3px;background:#d4143a;transform-origin:0 50%;transform:rotate(var(--ga));border-radius:2px;}
+.note-input{
+  position:absolute;z-index:5;left:var(--nx);top:var(--ny);width:var(--nw);min-width:120px;
+  padding:8px 10px;border:none;border-top:3px solid #e0c200;border-radius:2px;
+  background:#fff3a6;color:#1c1f2b;font:500 14px Archivo, system-ui, sans-serif;line-height:1.3;resize:none;
+  box-shadow:0 0 0 2px var(--tool), 0 8px 18px -8px rgba(28,31,43,.35);outline:none;
+}
+/* mientras se anota, se dibuja encima de todo: las marcas no se agarran (Esc para moverlas) */
+.sign-pages.is-annotating .placed{pointer-events:none;}
