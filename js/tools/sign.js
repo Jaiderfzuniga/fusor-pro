@@ -24,6 +24,8 @@
     var result = $('[data-sign-result]'), resultMeta = $('[data-sign-result-meta]'), again = $('[data-sign-download]');
 
     var doc = null;      // { name, size, bytes, pageCount, ratios, source }
+    var sigHint = null;  // plantilla: dónde va la primera firma { page, cx, lineY }
+    var blanksOn = false; // «Escribir sobre las líneas» activo
     var items = [];      // { id, page, x, y, w, src, ratio, kind, label }
     var selectedId = null;
     var currentPage = 0;
@@ -74,7 +76,8 @@
     function close(){
       if(doc) E.release(doc);
       doc = null; items = []; selectedId = null; pagesEl.innerHTML = ''; hideResult();
-      form = []; past = []; future = []; clip = null; renderForm();
+      form = []; past = []; future = []; clip = null; sigHint = null; renderForm();
+      if(blanksOn) setBlanks(false);
     }
     $('[data-sign-close]').addEventListener('click', function(){ if(!busy){ close(); update(); drop.focus(); } });
 
@@ -91,12 +94,17 @@
         li.innerHTML =
           '<div class="sign-page__sheet" tabindex="0" aria-label="Página ' + (i + 1) + ' de ' + doc.pageCount + '. Pulsa Intro para elegirla como destino.">' +
             '<span class="page__num-ghost" aria-hidden="true">' + (i + 1) + '</span>' +
+            '<div class="blank-layer"></div>' +
             '<div class="sign-layer"></div>' +
           '</div>' +
           '<div class="sign-page__foot"><span class="page__label">Página ' + (i + 1) + '</span><span class="sign-page__count" data-count></span></div>';
         var sheet = li.querySelector('.sign-page__sheet');
         sheet.style.setProperty('--ratio', doc.ratios[i] || 0.7071);
-        sheet._afterPaint = function(canvas){ canvas.classList.add('sign-page__canvas'); };
+        sheet._afterPaint = function(canvas){
+          canvas.classList.add('sign-page__canvas');
+          this._blanks = null;
+          if(blanksOn) paintBlanks(this);
+        };
         sheet._noPaint = function(){
           this.insertAdjacentHTML('beforeend', '<p class="sheet-note">No se pudo mostrar esta página en este navegador. ' +
             'Actualízalo o usa Chrome, Edge o Firefox recientes. Puedes firmar igual: la firma queda en el mismo lugar del documento.</p>');
@@ -233,6 +241,9 @@
       if(w * ratio * pr > maxH) w = maxH / (ratio * pr);
       var it = { id: U.uid(), page: page, w: w, src: img.src, ratio: ratio, kind: kind, label: label || '' };
       var h = heightOf(it);
+      // documento de plantilla: la primera firma va sobre su línea, apoyada en ella
+      var hint = kind === 'sig' && cx === undefined && sigHint && sigHint.page === page && !items.some(function(o){ return o.kind === 'sig'; }) ? sigHint : null;
+      if(hint){ cx = hint.cx; cy = hint.lineY - h * 0.35; }
       it.x = cx === undefined ? 0.6 - w / 2 : cx - w / 2;
       it.y = cy === undefined ? 0.82 - h / 2 : cy - h / 2;
       clamp(it);
@@ -677,6 +688,18 @@
 
     function studioDone(sig){ if(doc) addToCurrent(sig, 'sig'); else UI.toast('Firma lista. Sube un documento para colocarla.'); }
     $('[data-sign-create]').addEventListener('click', function(){ SIG.open(studioDone); });
+
+    // ---------- plantillas ----------
+    var startBox = $('[data-sign-start]');
+    $('[data-sign-template]').addEventListener('click', function(){
+      F.templates.open(async function(res){
+        await load(res.file);
+        if(!doc) return;
+        sigHint = { page: res.sig.page, cx: res.sig.cx, lineY: res.sig.cy + 26 / 792 };
+        setCurrent(res.sig.page);
+        UI.toast('Documento listo. Pon tu firma: «Crear firma» o una de «Tus firmas»; queda sobre la línea.');
+      });
+    });
     $('[data-sign-extract]').addEventListener('click', function(){ SIG.open(studioDone, 'upload'); });
 
     // ---------- texto y fecha ----------
@@ -692,6 +715,139 @@
       var d = new Date();
       addText(String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear(), 'date');
     });
+
+    // ---------- escribir sobre las líneas en blanco ----------
+    // En la página ya dibujada se buscan rayas horizontales finas con espacio libre
+    // encima («Nombre: ______», líneas de formulario, celdas vacías): ahí se puede escribir.
+    function findBlanks(c){
+      var W = c.width, H = c.height, d;
+      try{ d = c.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, W, H).data; }catch(e){ return []; }
+      var dark = new Uint8Array(W * H), i;
+      for(i = 0; i < W * H; i++){ var o = i * 4; dark[i] = (0.299 * d[o] + 0.587 * d[o + 1] + 0.114 * d[o + 2]) < 160 ? 1 : 0; }
+      var minLen = Math.max(24, Math.round(W * 0.06)), maxThick = Math.max(3, Math.round(H * 0.004));
+      var room = Math.max(8, Math.round(H * 0.012)), maxRoom = Math.round(H * 0.03);
+      var open = [], lines = [];
+      for(var y = 0; y < H; y++){
+        var row = [], x = 0;
+        while(x < W){
+          if(!dark[y * W + x]){ x++; continue; }
+          var x0 = x, gap = 0;
+          while(x < W && gap <= 2){ if(dark[y * W + x]) gap = 0; else gap++; x++; }
+          var x1 = x - gap;
+          if(x1 - x0 >= minLen) row.push([x0, x1]);
+        }
+        // une con las rayas de la fila anterior (grosor de la línea)
+        var next = [];
+        row.forEach(function(s){
+          var m = open.find(function(o){ return !o.used && Math.min(o.x1, s[1]) - Math.max(o.x0, s[0]) > (s[1] - s[0]) * 0.8; });
+          if(m){ m.used = true; next.push({ x0: Math.min(m.x0, s[0]), x1: Math.max(m.x1, s[1]), y0: m.y0, y1: y }); }
+          else next.push({ x0: s[0], x1: s[1], y0: y, y1: y });
+        });
+        open.forEach(function(o){ if(!o.used) lines.push(o); });
+        open = next;
+      }
+      lines = lines.concat(open);
+      var out = [];
+      lines.forEach(function(l){
+        if(l.y1 - l.y0 + 1 > maxThick) return;              // es un bloque, no una raya
+        // espacio libre encima: cuántas filas seguidas sin tinta sobre la raya
+        var free = 0;
+        for(var yy = l.y0 - 2; yy >= 0 && free < maxRoom; yy--){
+          var ink = 0;
+          for(var xx = l.x0; xx < l.x1; xx++) ink += dark[yy * W + xx];
+          if(ink > (l.x1 - l.x0) * 0.015) break;
+          free++;
+        }
+        if(free < room) return;
+        out.push({ x: l.x0 / W, y: l.y0 / H, w: (l.x1 - l.x0) / W, h: (free + 1) / H });
+      });
+      return out.slice(0, 120);
+    }
+
+    function paintBlanks(sheet){
+      var layer = sheet.querySelector('.blank-layer');
+      if(!layer || !sheet._canvas) return;
+      if(!sheet._blanks) sheet._blanks = findBlanks(sheet._canvas);
+      layer.innerHTML = '';
+      var page = +sheet.parentNode.dataset.index;
+      sheet._blanks.forEach(function(b, n){
+        var el = document.createElement('button');
+        el.type = 'button';
+        el.className = 'blank';
+        el.setAttribute('aria-label', 'Escribir en el espacio ' + (n + 1) + ' de la página ' + (page + 1));
+        el.style.setProperty('--x', b.x); el.style.setProperty('--y', b.y - b.h);
+        el.style.setProperty('--w', b.w); el.style.setProperty('--h', b.h);
+        el._blank = b;
+        layer.appendChild(el);
+      });
+      countBlanks();
+    }
+
+    var blanksBtn = $('[data-sign-blanks]'), blanksHelp = $('[data-sign-blanks-help]');
+    function countBlanks(){
+      var n = pagesEl.querySelectorAll('.blank').length;
+      blanksHelp.textContent = !blanksOn ? 'Busca las líneas en blanco del documento («Nombre: ______») para escribir justo encima.' :
+        n ? U.plural(n, 'espacio', 'espacios') + ' para escribir en las páginas ya vistas. Toca uno, escribe y pulsa Intro.' :
+        'No se encontraron líneas en blanco en las páginas ya vistas.';
+    }
+    function setBlanks(on){
+      blanksOn = on;
+      blanksBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      pagesEl.classList.toggle('is-blanks', on);
+      pagesEl.querySelectorAll('.blank-layer').forEach(function(l){ l.innerHTML = ''; });
+      if(on) pagesEl.querySelectorAll('.sign-page__sheet').forEach(paintBlanks);
+      countBlanks();
+    }
+    blanksBtn.addEventListener('click', function(){
+      if(!doc){ UI.toast('Primero sube el documento que quieres llenar.', 'error'); return; }
+      setBlanks(!blanksOn);
+    });
+
+    // tocar un espacio: un campo de texto justo encima de la línea
+    pagesEl.addEventListener('click', function(e){
+      var slot = e.target.closest('.blank');
+      if(!slot) return;
+      e.stopPropagation();
+      var sheet = slot.closest('.sign-page__sheet'), layer = slot.parentNode, b = slot._blank;
+      var page = +sheet.parentNode.dataset.index, r = sheet.getBoundingClientRect();
+      // del tamaño de la letra de un formulario (unos 12 pt), sin pasar del espacio libre
+      var px = Math.max(11, Math.min(b.h * r.height * 0.6, 0.016 * r.height));
+      var input = document.createElement('input');
+      input.type = 'text'; input.className = 'blank-input'; input.maxLength = 200;
+      input.setAttribute('aria-label', 'Texto para la línea');
+      input.style.setProperty('--x', b.x); input.style.setProperty('--y', b.y);
+      input.style.setProperty('--w', b.w); input.style.setProperty('--fs', px + 'px');
+      layer.appendChild(input);
+      slot.hidden = true;
+      input.focus();
+      var done = false;
+      function finish(save){
+        if(done) return; done = true;
+        var text = input.value.trim();
+        input.remove(); slot.hidden = false;
+        if(save && text) writeOnLine(text, page, b, px / r.height);
+      }
+      input.addEventListener('keydown', function(ev){
+        if(ev.key === 'Enter'){ ev.preventDefault(); finish(true); }
+        else if(ev.key === 'Escape'){ ev.preventDefault(); finish(false); }
+      });
+      input.addEventListener('blur', function(){ finish(true); });
+    }, true);
+
+    // El texto queda como un elemento más (se mueve, se borra, se deshace), apoyado en la línea.
+    function writeOnLine(text, page, b, hFrac){
+      var img = SIG.textImage(text.slice(0, 200), { weight: 500 });
+      if(!img) return;
+      var ratio = img.h / img.w, pr = doc.ratios[page] || 0.7071;
+      var it = { id: U.uid(), page: page, src: img.src, ratio: ratio, kind: 'text', label: text, w: hFrac * 1.2 / (ratio * pr) };
+      it.x = b.x + 0.004;
+      it.y = b.y - heightOf(it) - 0.002; // justo encima de la raya, sin tocarla
+      clamp(it);
+      remember();
+      items.push(it); hideResult(); place(it);
+      var el = nodeOf(it.id); if(el) F.motion.write(el);
+      markCurrent(); update();
+    }
 
     // ---------- sellos e iniciales ----------
     // ✓ y ✗ se dibujan como trazos (no dependen de ninguna fuente).
@@ -819,7 +975,7 @@
 
     function update(){
       var has = !!doc;
-      head.hidden = !has; gridHint.hidden = !has; drop.hidden = has;
+      head.hidden = !has; gridHint.hidden = !has; drop.hidden = has; startBox.hidden = has;
       var sigs = items.filter(function(it){ return it.kind === 'sig'; }).length;
       F.motion.count(tPages, has ? doc.pageCount : 0);
       F.motion.count(tSigs, sigs);

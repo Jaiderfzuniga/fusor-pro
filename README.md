@@ -33,6 +33,8 @@ Modo claro u oscuro: el botón junto al logo (luna / sol) cambia el tema y lo re
 - **Colocar:** arrastra la firma desde el panel hasta la página, o toca una página y luego la firma. Con teclado: flechas para mover (Mayús = más rápido), `+`/`-` para el tamaño, Suprimir para quitar.
 - **Formularios PDF:** si el PDF tiene campos (texto, casillas, listas), aparecen arriba para rellenarlos. Al descargar se aplanan (quedan impresos) salvo que se marque «Dejar el formulario editable».
 - **Sacar la firma de una foto:** «Sacar firma de una foto» (o la pestaña «Foto» del estudio) acepta una foto o escaneo de la firma en papel, de una hoja ya firmada o de la cédula o un carné. La firma se recorta sola (sin el texto impreso, la línea de firma ni la orilla de la tarjeta) y dentro del recuadro solo queda la tinta: se borra el papel, las sombras y el fondo de seguridad de colores, comparando cada punto con lo más oscuro del recuadro en oscuridad y en color. Si queda algo del fondo, tocar un trazo de la firma fija el color de la tinta. El recuadro se puede mover, estirar por las esquinas o dibujar de nuevo; también hay sensibilidad, girar y color de tinta.
+- **Plantillas:** «Usar una plantilla» (debajo de la zona para soltar) crea una **cuenta de cobro** (con el valor en letras, «un millón doscientos cincuenta mil pesos M/CTE»), una **carta de autorización** o un **paz y salvo** a partir de un formulario corto. El PDF se abre en Firmar y la primera firma queda sola sobre su línea. Son modelos generales; los datos no se guardan.
+- **Escribir sobre las líneas:** «Escribir sobre las líneas» busca en las páginas las rayas en blanco con espacio libre encima («Nombre: ______», líneas dibujadas, celdas vacías). Al tocar una se escribe justo encima, del tamaño de la letra de un formulario. El texto queda como un elemento más: se mueve, se borra y se deshace.
 - **Varias firmas:** en la barra de la firma elegida, «Duplicar» pone otra igual en la misma página y «Copiar en otras páginas» la copia en el mismo lugar de las páginas elegidas (todas, pares, impares, la última o un rango como `2-4, 7`), sin repetirla donde ya está. Con teclado, Ctrl+C copia la firma elegida y Ctrl+V la pega en la página de destino.
 - **Firma o sello ya hecho:** «Subir firma o sello» acepta una imagen (PNG, JPG, WEBP, GIF, BMP, SVG) o un PDF; se quita el fondo del papel conservando el color de la tinta, se guarda en «Tus firmas» y se coloca en la página. También se puede soltar la imagen directamente sobre la página.
 - **Sellos e iniciales:** ✓, ✗ e iniciales manuscritas, que se colocan y mueven como las firmas.
@@ -65,6 +67,7 @@ fusor-pro/
 │   │   ├── ui.js           → zona para soltar, avisos, animación de unión
 │   │   ├── convert.js      → Word, imágenes y texto → PDF
 │   │   ├── export.js       → PDF → Word, PNG, JPG (.zip)
+│   │   ├── templates.js    → plantillas (cuenta de cobro, autorización, paz y salvo) y valores en letras
 │   │   ├── signpad.js      → estudio de firma y firmas guardadas
 │   │   ├── imaging.js      → fotos: orientación, giro, reducción y limpieza
 │   │   ├── cropper.js      → recorte con proporción fija y detección del documento
