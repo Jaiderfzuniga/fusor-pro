@@ -2,7 +2,7 @@
    abre. Con internet siempre pide la versión nueva (así nunca queda vieja) y la
    guarda; sin internet, o si la red tarda, usa la guardada. Al cambiar la lista
    de archivos, sube VERSION. */
-var VERSION = 'fusor-v3';
+var VERSION = 'fusor-v4';
 var FILES = [
     './',
     'index.html',
@@ -29,6 +29,7 @@ var FILES = [
     'js/core/libs.js',
     'js/core/motion.js',
     'js/core/pwa.js',
+    'js/core/intake.js',
     'js/core/pdfjs-loader.js',
     'js/core/scanner.js',
     'js/core/signpad.js',

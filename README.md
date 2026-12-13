@@ -22,6 +22,10 @@ En el celular, Firmar, Imágenes a PDF y Foto 3×4 muestran además un botón op
 
 **Instalable y sin internet:** publicada (no con doble clic), FUNSOR PRO se puede instalar como app desde el navegador (botón «Instalar» o el menú del navegador) y funciona sin conexión. `sw.js` guarda la página y todo lo que usa la primera vez que se abre. Con internet siempre pide la versión nueva, así que las actualizaciones llegan solas. Si se agrega o quita un archivo de la página, hay que añadirlo a la lista de `sw.js` y subir `VERSION`; una prueba automática avisa si falta alguno.
 
+**Pegar y soltar en cualquier parte:** con Ctrl+V se pega una captura de pantalla, una imagen copiada o un archivo copiado. Lo mismo pasa al soltar archivos en cualquier lugar de la página, no solo en la zona para soltar. Si la herramienta abierta puede recibirlos, van ahí; si no, se ofrece la herramienta indicada con una sugerida (dos PDF → Unir; una foto → Imágenes a PDF, Ampliar o Foto 3×4).
+
+**Letra grande y alto contraste:** el botón «Aa» junto al de modo oscuro agranda todo el texto un 20 % y oscurece los grises; se recuerda en el navegador.
+
 Cada herramienta tiene su propia URL: `#unir`, `#dividir`, `#organizar`, `#firmar`, `#comprimir`, `#imagenes`, `#ampliar`, `#foto`.
 
 Modo claro u oscuro: el botón junto al logo (luna / sol) cambia el tema y lo recuerda en el navegador; mientras no se use, sigue la configuración del sistema. Las hojas de los documentos se ven siempre blancas. En pantallas angostas las pestañas se ordenan en 4 arriba y 3 abajo.
@@ -60,6 +64,7 @@ fusor-pro/
 │   │   ├── theme.js        → modo claro u oscuro (se carga en <head>)
 │   │   ├── utils.js        → utilidades (rangos de páginas, nombres, tamaños)
 │   │   ├── engine.js       → leer, validar, unir y construir PDF; miniaturas
+│   │   ├── intake.js       → archivos pegados (Ctrl+V) o soltados en cualquier parte: herramienta sugerida
 │   │   ├── pwa.js          → app instalable: registra sw.js y el botón «Instalar»
 │   │   ├── libs.js         → carga pdf-lib, fflate y pdf.js en segundo plano (la página responde sin esperarlas)
 │   │   ├── pdfjs-loader.js → prepara pdf.js (con doble clic, sin worker)

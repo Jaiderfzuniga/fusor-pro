@@ -147,3 +147,12 @@ html.is-theming *,html.is-theming *::before,html.is-theming *::after{transition:
   .pages--organize{grid-template-columns:repeat(auto-fill, minmax(148px, 1fr));}
   .drop.is-compact .drop__sub{display:none;}
 }
+
+/* botón «Aa»: letra grande y alto contraste, al lado del de tema */
+.read-btn{margin-left:calc(var(--s-6) * -1 + var(--s-2));}
+.read-btn__aa{font-weight:800;font-size:.95rem;line-height:1;letter-spacing:-.02em;}
+.read-btn[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+.read-btn + .install-btn{margin-left:calc(var(--s-6) * -1 + var(--s-2));}
+@media (max-width:1280px){
+  .read-btn,.read-btn + .install-btn{margin-left:calc(var(--s-4) * -1 + var(--s-2));}
+}

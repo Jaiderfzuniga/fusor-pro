@@ -81,6 +81,9 @@
       <svg class="icon theme-btn__moon" aria-hidden="true"><use href="#i-moon"/></svg>
       <svg class="icon theme-btn__sun" aria-hidden="true"><use href="#i-sun"/></svg>
     </button>
+    <button class="theme-btn read-btn" type="button" data-reading-toggle aria-pressed="false" aria-label="Letra grande y alto contraste" title="Letra grande y alto contraste">
+      <span class="read-btn__aa" aria-hidden="true">Aa</span>
+    </button>
     <button class="install-btn" type="button" data-install hidden title="Instalar FUNSOR PRO en este equipo; funciona sin internet">
       <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span>Instalar</span>
     </button>
@@ -989,6 +992,17 @@
     </div>
   </dialog>
 
+  <!-- Archivos pegados o soltados fuera de una zona: qué herramienta usar -->
+  <dialog class="studio route" data-route aria-labelledby="routeTitle">
+    <div class="studio__head">
+      <h2 class="studio__title" id="routeTitle">¿Qué quieres hacer?</h2>
+      <button class="icon-btn" type="button" data-route-close aria-label="Cerrar"><svg class="icon"><use href="#i-x"/></svg></button>
+    </div>
+    <p class="route__what" data-route-what></p>
+    <div class="route__list" data-route-list></div>
+  </dialog>
+  <div class="dropall" data-dropall hidden aria-hidden="true"><p class="dropall__text">Suelta tus archivos: te digo qué puedes hacer con ellos</p></div>
+
   <!-- Plantillas para llenar y firmar -->
   <dialog class="studio tpl" data-tpl aria-labelledby="tplTitle">
     <form class="tpl__form" data-tpl-form novalidate>
@@ -1051,6 +1065,7 @@
   <script src="js/core/motion.js"></script>
   <script src="js/core/ui.js"></script>
   <script src="js/core/pwa.js"></script>
+  <script src="js/core/intake.js"></script>
   <script src="js/core/convert.js"></script>
   <script src="js/core/export.js"></script>
   <script src="js/core/signpad.js"></script>

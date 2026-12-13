@@ -9,6 +9,7 @@
     var input = el.querySelector('input[type=file]');
     // los archivos esperan a las librerías de PDF si aún no terminan de llegar
     var onFiles = function(files){ return F.libs.ready().then(function(){ return handler(files); }); };
+    el._onFiles = onFiles; // para archivos pegados o soltados fuera de la zona (intake.js)
     var depth = 0;
 
     el.addEventListener('click', function(){ input.click(); });
