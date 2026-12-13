@@ -39,7 +39,7 @@
       document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
     });
     document.body.dataset.tool = tab.dataset.tool;
-    document.title = 'FUSOR — ' + (panelTitle(tab) || tab.textContent.trim());
+    document.title = 'FUNSOR PRO — ' + (panelTitle(tab) || tab.textContent.trim());
     F.motion.slideInk(ink, tab, current === null);
     if(changed){
       var panel = document.getElementById(tab.getAttribute('aria-controls'));

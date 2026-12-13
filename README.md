@@ -1,4 +1,4 @@
-# FUSOR — Herramientas PDF en tu navegador
+# FUNSOR PRO — Herramientas PDF en tu navegador
 
 Herramienta web para trabajar con PDF directamente en el navegador. Ningún archivo se sube a un servidor.
 
@@ -20,7 +20,7 @@ En el celular, Firmar, Imágenes a PDF y Foto 3×4 muestran además un botón op
 
 **Imágenes a PDF** tiene además **«Escanear hojas con la cámara»**: la cámara queda abierta y cada hoja se toma sola cuando está quieta dentro del recuadro. Se buscan sus cuatro esquinas, se endereza como si se hubiera escaneado de frente (aunque la foto salga torcida o en ángulo) y se limpia. La misma hoja no se toma dos veces: hay que cambiarla o tocar el botón. Al tocar «Listo», las hojas quedan en la lista para ordenarlas y descargar el PDF.
 
-**Instalable y sin internet:** publicada (no con doble clic), FUSOR se puede instalar como app desde el navegador (botón «Instalar» o el menú del navegador) y funciona sin conexión. `sw.js` guarda la página y todo lo que usa la primera vez que se abre. Con internet siempre pide la versión nueva, así que las actualizaciones llegan solas. Si se agrega o quita un archivo de la página, hay que añadirlo a la lista de `sw.js` y subir `VERSION`; una prueba automática avisa si falta alguno.
+**Instalable y sin internet:** publicada (no con doble clic), FUNSOR PRO se puede instalar como app desde el navegador (botón «Instalar» o el menú del navegador) y funciona sin conexión. `sw.js` guarda la página y todo lo que usa la primera vez que se abre. Con internet siempre pide la versión nueva, así que las actualizaciones llegan solas. Si se agrega o quita un archivo de la página, hay que añadirlo a la lista de `sw.js` y subir `VERSION`; una prueba automática avisa si falta alguno.
 
 Cada herramienta tiene su propia URL: `#unir`, `#dividir`, `#organizar`, `#firmar`, `#comprimir`, `#imagenes`, `#ampliar`, `#foto`.
 
@@ -33,6 +33,8 @@ Modo claro u oscuro: el botón junto al logo (luna / sol) cambia el tema y lo re
 - **Colocar:** arrastra la firma desde el panel hasta la página, o toca una página y luego la firma. Con teclado: flechas para mover (Mayús = más rápido), `+`/`-` para el tamaño, Suprimir para quitar.
 - **Formularios PDF:** si el PDF tiene campos (texto, casillas, listas), aparecen arriba para rellenarlos. Al descargar se aplanan (quedan impresos) salvo que se marque «Dejar el formulario editable».
 - **Sacar la firma de una foto:** «Sacar firma de una foto» (o la pestaña «Foto» del estudio) acepta una foto o escaneo de la firma en papel, de una hoja ya firmada o de la cédula o un carné. La firma se recorta sola (sin el texto impreso, la línea de firma ni la orilla de la tarjeta) y dentro del recuadro solo queda la tinta: se borra el papel, las sombras y el fondo de seguridad de colores, comparando cada punto con lo más oscuro del recuadro en oscuridad y en color. Si queda algo del fondo, tocar un trazo de la firma fija el color de la tinta. El recuadro se puede mover, estirar por las esquinas o dibujar de nuevo; también hay sensibilidad, girar y color de tinta.
+- **Plantillas:** «Usar una plantilla» (debajo de la zona para soltar) crea una **cuenta de cobro** (con el valor en letras, «un millón doscientos cincuenta mil pesos M/CTE»), una **carta de autorización** o un **paz y salvo** a partir de un formulario corto. El PDF se abre en Firmar y la primera firma queda sola sobre su línea. Son modelos generales; los datos no se guardan.
+- **Escribir sobre las líneas:** «Escribir sobre las líneas» busca en las páginas las rayas en blanco con espacio libre encima («Nombre: ______», líneas dibujadas, celdas vacías). Al tocar una se escribe justo encima, del tamaño de la letra de un formulario. El texto queda como un elemento más: se mueve, se borra y se deshace.
 - **Varias firmas:** en la barra de la firma elegida, «Duplicar» pone otra igual en la misma página y «Copiar en otras páginas» la copia en el mismo lugar de las páginas elegidas (todas, pares, impares, la última o un rango como `2-4, 7`), sin repetirla donde ya está. Con teclado, Ctrl+C copia la firma elegida y Ctrl+V la pega en la página de destino.
 - **Firma o sello ya hecho:** «Subir firma o sello» acepta una imagen (PNG, JPG, WEBP, GIF, BMP, SVG) o un PDF; se quita el fondo del papel conservando el color de la tinta, se guarda en «Tus firmas» y se coloca en la página. También se puede soltar la imagen directamente sobre la página.
 - **Sellos e iniciales:** ✓, ✗ e iniciales manuscritas, que se colocan y mueven como las firmas.
@@ -65,6 +67,7 @@ fusor-pro/
 │   │   ├── ui.js           → zona para soltar, avisos, animación de unión
 │   │   ├── convert.js      → Word, imágenes y texto → PDF
 │   │   ├── export.js       → PDF → Word, PNG, JPG (.zip)
+│   │   ├── templates.js    → plantillas (cuenta de cobro, autorización, paz y salvo) y valores en letras
 │   │   ├── signpad.js      → estudio de firma y firmas guardadas
 │   │   ├── imaging.js      → fotos: orientación, giro, reducción y limpieza
 │   │   ├── cropper.js      → recorte con proporción fija y detección del documento
@@ -113,7 +116,7 @@ Antes de publicar un cambio, `npm test` abre la página en un navegador y prueba
 - **Netlify:** arrastra la carpeta a [app.netlify.com/drop](https://app.netlify.com/drop) (sin `node_modules`, que solo sirve para las pruebas).
 - **Vercel:** importa el repositorio; `.vercelignore` deja fuera las pruebas.
 
-En Netlify, Cloudflare Pages y Vercel se aplican además las cabeceras de seguridad de `_headers` / `vercel.json`: la misma política de contenido (CSP) de `index.html` más `frame-ancestors 'none'` (nadie puede meter FUSOR dentro de otra página), `nosniff`, sin referer, cámara solo para el propio sitio y caché de 30 días para librerías y tipografías. GitHub Pages no permite cabeceras propias; ahí rige solo la CSP de `index.html`.
+En Netlify, Cloudflare Pages y Vercel se aplican además las cabeceras de seguridad de `_headers` / `vercel.json`: la misma política de contenido (CSP) de `index.html` más `frame-ancestors 'none'` (nadie puede meter FUNSOR PRO dentro de otra página), `nosniff`, sin referer, cámara solo para el propio sitio y caché de 30 días para librerías y tipografías. GitHub Pages no permite cabeceras propias; ahí rige solo la CSP de `index.html`.
 
 ## Notas técnicas
 

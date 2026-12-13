@@ -21,7 +21,7 @@
       for(var i = 0; i < count; i++){
         if(onPage) onPage(i, count);
         var canvas = await E.rasterize(entry, i, SCALE);
-        if(!canvas) throw new Error('Para exportar a imagen o Word abre FUSOR desde un servidor o la versión publicada (no con doble clic)');
+        if(!canvas) throw new Error('Para exportar a imagen o Word abre FUNSOR PRO desde un servidor o la versión publicada (no con doble clic)');
         // la imagen guarda su resolución para imprimirse al tamaño de la página original
         var IM = F.imaging, dpi = Math.round(72 * SCALE);
         var bytes = type === 'image/png' ? await IM.pngBytes(canvas, dpi) : await IM.jpegBytes(canvas, 0.92, dpi);

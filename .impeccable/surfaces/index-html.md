@@ -5,7 +5,7 @@ primary_target: "index.html"
 related_targets: []
 ---
 
-# FUSOR — app (index.html)
+# FUNSOR PRO — app (index.html)
 
 Mode: Operate. Público general que llega con una tarea concreta de PDF (unir, dividir, organizar) y quiere terminarla en menos de un minuto.
 

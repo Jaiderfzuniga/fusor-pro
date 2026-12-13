@@ -99,7 +99,7 @@
         for(var i = 0; i < doc.pageCount; i++){
           goLabel.textContent = 'Página ' + (i + 1) + ' de ' + doc.pageCount + '…';
           var canvas = await E.rasterize(entry, i, opts.dpi / 72);
-          if(!canvas) throw new Error('Esta compresión necesita abrir FUSOR desde un servidor o la versión publicada (no con doble clic). Prueba la opción Ligera');
+          if(!canvas) throw new Error('Esta compresión necesita abrir FUNSOR PRO desde un servidor o la versión publicada (no con doble clic). Prueba la opción Ligera');
           if(opts.gray) toGray(canvas);
           var jpg = await new Promise(function(r){ canvas.toBlob(r, 'image/jpeg', opts.quality); });
           var img = await out.embedJpg(new Uint8Array(await jpg.arrayBuffer()));

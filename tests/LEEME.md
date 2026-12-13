@@ -1,6 +1,6 @@
 # Pruebas automáticas
 
-Abren FUSOR en un navegador real (Chromium) y usan cada herramienta como lo haría una persona: suben archivos de ejemplo, mueven firmas, recortan fotos y revisan que lo descargado sea correcto (número de páginas, tamaño de la hoja, formato del archivo). También fallan si la página muestra cualquier error en la consola.
+Abren FUNSOR PRO en un navegador real (Chromium) y usan cada herramienta como lo haría una persona: suben archivos de ejemplo, mueven firmas, recortan fotos y revisan que lo descargado sea correcto (número de páginas, tamaño de la hoja, formato del archivo). También fallan si la página muestra cualquier error en la consola.
 
 Los archivos de ejemplo (PDF, Word, fotos) se generan dentro de las pruebas; no hay que guardar nada aparte.
 

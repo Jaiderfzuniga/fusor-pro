@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FUSOR — Herramientas PDF en tu navegador</title>
+  <title>FUNSOR PRO — Herramientas PDF en tu navegador</title>
   <meta name="description" content="Une, divide, organiza, firma y comprime PDF; convierte fotos a PDF y amplía documentos al 150 %. Todo en tu navegador: nada se sube a un servidor." />
   <meta name="theme-color" content="#f4f5f7" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
-  <meta name="apple-mobile-web-app-title" content="FUSOR" />
+  <meta name="apple-mobile-web-app-title" content="FUNSOR PRO" />
   <!-- Seguridad: solo se carga código del propio sitio; nada se envía a otros servidores. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self' data:; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' blob: data:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests" />
   <meta name="referrer" content="no-referrer" />
@@ -69,19 +69,19 @@
   </svg>
 
   <header class="bar">
-    <a class="brand" href="#unir" aria-label="FUSOR, inicio">
+    <a class="brand" href="#unir" aria-label="FUNSOR PRO, inicio">
       <svg class="brand__mark" viewBox="0 0 40 28" aria-hidden="true">
         <circle cx="13" cy="14" r="11" fill="var(--pink)"/>
         <circle class="brand__overprint" cx="27" cy="14" r="11" fill="var(--blue)"/>
       </svg>
-      <span class="brand__name">FUSOR</span>
+      <span class="brand__name">FUNSOR <span class="brand__pro">PRO</span></span>
     </a>
 
     <button class="theme-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Cambiar a modo oscuro" title="Modo oscuro">
       <svg class="icon theme-btn__moon" aria-hidden="true"><use href="#i-moon"/></svg>
       <svg class="icon theme-btn__sun" aria-hidden="true"><use href="#i-sun"/></svg>
     </button>
-    <button class="install-btn" type="button" data-install hidden title="Instalar FUSOR en este equipo; funciona sin internet">
+    <button class="install-btn" type="button" data-install hidden title="Instalar FUNSOR PRO en este equipo; funciona sin internet">
       <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span>Instalar</span>
     </button>
 
@@ -346,6 +346,10 @@
           <p class="drop__sub">o <span class="link">elige un archivo</span>: PDF, Word (.docx), JPG, PNG o texto.</p>
           <input type="file" accept="application/pdf,.pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/png,image/jpeg,image/webp,image/gif,image/bmp,.txt,text/plain,.md,.csv" hidden />
         </div>
+        <div class="sign-start" data-sign-start>
+          <p class="sign-start__text">¿No tienes el documento? Créalo con una plantilla y fírmalo aquí mismo.</p>
+          <button class="btn btn--quiet" type="button" data-sign-template><svg class="icon"><use href="#i-file"/></svg>Usar una plantilla</button>
+        </div>
 
         <div class="doc-head" data-sign-head hidden>
           <svg class="icon"><use href="#i-file"/></svg>
@@ -396,6 +400,12 @@
             <button class="btn btn--quiet" type="button" data-sign-add-text><svg class="icon"><use href="#i-type"/></svg>Agregar texto</button>
             <button class="btn btn--quiet" type="button" data-sign-add-date><svg class="icon"><use href="#i-calendar"/></svg>Fecha de hoy</button>
           </div>
+        </div>
+
+        <div class="field">
+          <p class="field__label">Llenar espacios en blanco</p>
+          <button class="btn btn--quiet" type="button" data-sign-blanks aria-pressed="false"><svg class="icon"><use href="#i-type"/></svg>Escribir sobre las líneas</button>
+          <p class="field__help" data-sign-blanks-help>Busca las líneas en blanco del documento («Nombre: ______») para escribir justo encima.</p>
         </div>
 
         <div class="field">
@@ -856,13 +866,13 @@
   </main>
 
   <footer class="foot">
-    <a class="foot__brand" href="#unir" aria-label="FUSOR, inicio">
+    <a class="foot__brand" href="#unir" aria-label="FUNSOR PRO, inicio">
       <svg class="foot__mark" viewBox="0 0 40 28" aria-hidden="true">
         <circle cx="13" cy="14" r="11" fill="var(--pink)"/>
         <circle class="brand__overprint" cx="27" cy="14" r="11" fill="var(--blue)"/>
       </svg>
     </a>
-    <p class="foot__copy">© <span data-year>2026</span> FUSOR</p>
+    <p class="foot__copy">© <span data-year>2026</span> FUNSOR PRO</p>
   </footer>
 
   <!-- Escáner de documentos con la cámara (Ampliar) -->
@@ -978,6 +988,31 @@
     </div>
   </dialog>
 
+  <!-- Plantillas para llenar y firmar -->
+  <dialog class="studio tpl" data-tpl aria-labelledby="tplTitle">
+    <form class="tpl__form" data-tpl-form novalidate>
+      <div class="studio__head">
+        <h2 class="studio__title" id="tplTitle">Usar una plantilla</h2>
+        <button class="icon-btn" type="button" data-tpl-close aria-label="Cerrar"><svg class="icon"><use href="#i-x"/></svg></button>
+      </div>
+      <fieldset class="modes modes--grid modes--3 tpl__kinds">
+        <legend class="field__label">Documento</legend>
+        <label class="mode"><input type="radio" name="tplKind" value="cobro" checked /><span class="mode__body"><span class="mode__name">Cuenta de cobro</span></span></label>
+        <label class="mode"><input type="radio" name="tplKind" value="autorizacion" /><span class="mode__body"><span class="mode__name">Autorización</span></span></label>
+        <label class="mode"><input type="radio" name="tplKind" value="pazysalvo" /><span class="mode__body"><span class="mode__name">Paz y salvo</span></span></label>
+      </fieldset>
+      <p class="field__help" data-tpl-desc></p>
+      <div class="tpl__fields" data-tpl-fields></div>
+      <p class="field__help">Revisa el texto antes de enviarlo: es un modelo general. Los datos no se guardan; el documento se crea en tu equipo.</p>
+      <p class="tpl__error" data-tpl-error role="alert"></p>
+      <div class="studio__foot">
+        <span class="studio__spacer"></span>
+        <button class="btn btn--quiet" type="button" data-tpl-close>Cancelar</button>
+        <button class="btn btn--tool" type="submit" data-tpl-go><svg class="icon"><use href="#i-sign"/></svg>Crear y firmar</button>
+      </div>
+    </form>
+  </dialog>
+
   <!-- Copiar un elemento colocado en otras páginas -->
   <dialog class="studio copy" data-copy aria-labelledby="copyTitle">
     <div class="studio__head">
@@ -1018,6 +1053,7 @@
   <script src="js/core/convert.js"></script>
   <script src="js/core/export.js"></script>
   <script src="js/core/signpad.js"></script>
+  <script src="js/core/templates.js"></script>
   <script src="js/core/imaging.js"></script>
   <script src="js/core/cropper.js"></script>
   <script src="js/core/scanner.js"></script>
